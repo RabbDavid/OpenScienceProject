@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { strFromU8, unzipSync } from 'fflate';
 import { fields, tasks } from '../server/catalog.ts';
@@ -104,7 +104,11 @@ test('static publication produces crawlable canonical pages and safely renders c
     }
     const build = spawnSync(
       process.execPath,
-      ['--import', require.resolve('tsx'), join(root, 'scripts/build-pages.ts')],
+      [
+        '--import',
+        pathToFileURL(require.resolve('tsx')).href,
+        join(root, 'scripts/build-pages.ts'),
+      ],
       {
         cwd: directory,
         encoding: 'utf8',
