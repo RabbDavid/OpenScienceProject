@@ -16,6 +16,7 @@ function analyse(data,sys){
  const beta=.005,alpha=.05,t=isf(beta/16),width=6.5;
  const lo=ref.map((v,i)=>v-width*sd[i]),hi=ref.map((v,i)=>v+width*sd[i]);const rdlo=rd-width*srd,rdhi=rd+width*srd;
  const witness=by.every((v,i)=>v-t*sd[i]>=lo[i]&&v+t*sd[i]<=hi[i])&&rd-t*srd>=rdlo&&rd+t*srd<=rdhi;
+ if(!witness) throw Error('Nuisance-band witness failed: no rejection or finite bound is justified.');
  function chord(lo,hi){const k=5/Math.LN10;const m=k*Math.log(hi/lo)/(hi-lo);return {slope:m,intercept:k*Math.log(lo)-m*lo};}
  const cr=chord(rdlo,rdhi);
  const ids=rows.map((r,i)=>i).filter(i=>rows[i][1]>=.51&&rows[i][1]<=2.33),a=ids.map(i=>1/C[i][i]);const w=a.map(v=>v/a.reduce((s,x)=>s+x,0));
