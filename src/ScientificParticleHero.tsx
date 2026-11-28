@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import type { Field } from '../shared/types.ts';
 import { specimens } from './particleHero/specimens.ts';
 import type { createParticleView } from './particleHero/renderer.ts';
@@ -37,7 +37,10 @@ function Sequence({
 }) {
   const [selection, setSelection] = useState({ index: subjects[0].index });
   const active = subjects.find((s) => s.index === selection.index) ?? subjects[0];
-  const next = subjects[(subjects.indexOf(active) + 1) % subjects.length].index;
+  const current = subjects.indexOf(active);
+  const next = subjects[(current + 1) % subjects.length].index;
+  const previous = subjects[(current + subjects.length - 1) % subjects.length].index;
+  const hero = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
   const [live, setLive] = useState(false);
   const [motionAllowed, setMotionAllowed] = useState(false);
@@ -137,12 +140,18 @@ function Sequence({
         }
         canvas.setAttribute('aria-hidden', 'true');
         host.append(canvas);
-        view.current = createParticleView(canvas, context, choice.current, (active) => {
-          if (ticket === generation) {
-            if (!active) unavailable = true;
-            setLive(active);
-          }
-        });
+        view.current = createParticleView(
+          canvas,
+          context,
+          hero.current!,
+          choice.current,
+          (active) => {
+            if (ticket === generation) {
+              if (!active) unavailable = true;
+              setLive(active);
+            }
+          },
+        );
         view.current.pause(freeze.current);
       } catch {
         if (ticket === generation) {
@@ -175,7 +184,7 @@ function Sequence({
   }, []);
 
   return (
-    <div className="scientific-hero theme-dark">
+    <div className="scientific-hero theme-dark" ref={hero}>
       <div
         className="sph-copy"
         onPointerOver={(e) =>
@@ -188,30 +197,6 @@ function Sequence({
         {children(active.field)}
       </div>
       <figure className="sph-instrument">
-        <div className="sph-toolbar">
-          <div className="sph-controls" role="group" aria-label="Select research field">
-            {subjects.map(({ index, field }) => (
-              <button
-                type="button"
-                key={field.id}
-                aria-pressed={active.index === index}
-                onClick={() => setSelection({ index })}
-              >
-                {field.id === 'materials' ? field.name : field.shortName}
-              </button>
-            ))}
-          </div>
-          {motionAllowed && (
-            <button
-              type="button"
-              className="sph-motion"
-              aria-label={paused ? 'Resume field rotation' : 'Pause field rotation'}
-              onClick={() => setPaused((v) => !v)}
-            >
-              {paused ? <Play size={14} /> : <Pause size={14} />}
-            </button>
-          )}
-        </div>
         <div
           className="sph-plate"
           role="img"
@@ -225,6 +210,35 @@ function Sequence({
               image={active.specimen.image}
               animate={motionAllowed && !paused}
             />
+          )}
+        </div>
+        <div className="sph-playback" role="group" aria-label="Research field playback">
+          {subjects.length > 1 && (
+            <button
+              type="button"
+              aria-label="Previous research field"
+              onClick={() => setSelection({ index: previous })}
+            >
+              <ChevronLeft size={16} />
+            </button>
+          )}
+          {motionAllowed && (
+            <button
+              type="button"
+              aria-label={paused ? 'Resume field rotation' : 'Pause field rotation'}
+              onClick={() => setPaused((v) => !v)}
+            >
+              {paused ? <Play size={13} /> : <Pause size={13} />}
+            </button>
+          )}
+          {subjects.length > 1 && (
+            <button
+              type="button"
+              aria-label="Next research field"
+              onClick={() => setSelection({ index: next })}
+            >
+              <ChevronRight size={16} />
+            </button>
           )}
         </div>
       </figure>

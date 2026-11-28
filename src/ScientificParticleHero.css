@@ -6,10 +6,11 @@
 .scientific-hero {
   --hairline: rgb(192 215 191 / 24%);
   display: grid;
-  grid-template-columns: minmax(235px, 0.78fr) minmax(0, 1.42fr);
+  grid-template-columns: minmax(235px, 0.72fr) minmax(0, 1.5fr);
   align-items: center;
-  gap: clamp(26px, 4vw, 82px);
-  padding: clamp(32px, 5vw, 88px) var(--plate-inset, 4vw) clamp(24px, 3.6vw, 68px);
+  gap: clamp(12px, 1.7vw, 40px);
+  padding: clamp(12px, 1.6vw, 32px) clamp(12px, 1.8vw, 34px) clamp(16px, 1.9vw, 36px)
+    var(--plate-inset, 4vw);
   background: radial-gradient(ellipse at 70% 46%, #1b2f26 0, #13261c 38%, #102019 72%);
   color: #e8eee1;
 }
@@ -44,49 +45,36 @@
   color: #a1b5a3;
 }
 .sph-instrument {
+  position: relative;
   margin: 0;
   min-width: 0;
 }
-.sph-toolbar {
+.sph-playback {
+  position: absolute;
+  z-index: 1;
+  right: 4px;
+  bottom: 2px;
   display: flex;
   align-items: center;
-  gap: 12px;
-  border-bottom: 1px solid var(--hairline);
+  gap: 1px;
 }
-.sph-controls {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  flex-wrap: wrap;
-  gap: 0 clamp(6px, 1.05vw, 18px);
-}
-.sph-controls button,
-.sph-motion {
+.sph-playback button {
   appearance: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
-  color: #aabbae;
+  color: #a4b9a9;
   cursor: pointer;
 }
-.sph-controls button {
-  position: relative;
-  padding: 11px 2px 12px;
-  font: 12px var(--font-mono);
-  letter-spacing: 0.01em;
-}
-.sph-controls button[aria-pressed='true'] {
-  color: #e6d8aa;
-}
-.sph-controls button[aria-pressed='true']::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: #d1b881;
-}
-.sph-controls button:hover,
-.sph-motion:hover {
-  color: #fff3d3;
+.sph-playback button:hover,
+.sph-playback button:focus-visible {
+  background: #243b2d;
+  color: #eceddb;
 }
 .sph-instrument :focus-visible {
   outline: 2px solid #ddd0a0;
@@ -95,29 +83,9 @@
 .sph-plate {
   position: relative;
   width: 100%;
-  height: clamp(290px, 33vw, 535px);
+  height: clamp(335px, min(43vw, 74svh), 690px);
   isolation: isolate;
   overflow: hidden;
-}
-.sph-plate::before,
-.sph-plate::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  pointer-events: none;
-  width: 9px;
-  height: 9px;
-  z-index: 1;
-  opacity: 0.52;
-  background:
-    linear-gradient(#acc2b0, #acc2b0) center/1px 100% no-repeat,
-    linear-gradient(#acc2b0, #acc2b0) center/100% 1px no-repeat;
-}
-.sph-plate::before {
-  left: 2px;
-}
-.sph-plate::after {
-  right: 2px;
 }
 .sph-plate canvas,
 .sph-plate img {
@@ -130,15 +98,6 @@
 .sph-plate img {
   object-fit: contain;
   pointer-events: none;
-}
-.sph-motion {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border: 1px solid var(--hairline);
-  border-radius: 50%;
 }
 .overview .scientific-hero + .ov-scene-foot {
   position: static;
@@ -155,7 +114,7 @@
   .scientific-hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 27px;
-    padding-top: 30px;
+    padding: 30px var(--plate-inset, 4vw) 14px;
   }
   .scientific-hero .ov-intro .ov-lede {
     max-width: 48ch;
@@ -167,25 +126,14 @@
   .scientific-hero .ov-intro .ov-agent-entry {
     margin-top: 14px;
   }
-  .sph-controls {
-    justify-content: space-between;
-    gap: 2px;
-    flex-wrap: wrap;
-  }
   .sph-plate {
-    height: clamp(220px, 58vw, 355px);
+    height: clamp(265px, 76vw, 425px);
   }
 }
 .sph-plate canvas {
   cursor: crosshair;
 }
-@media (max-width: 760px) {
-  .sph-controls button {
-    font-size: clamp(10px, 2.9vw, 12px);
-    padding-inline: 0;
-    min-height: 44px;
-  }
-}
+
 .sph-plate .sph-incoming {
   opacity: 0;
 }

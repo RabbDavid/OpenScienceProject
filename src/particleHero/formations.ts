@@ -22,12 +22,10 @@ export function sampleFormations(count: number) {
         4.8 * Math.log(1 + 3 * r) +
         (rand() < 0.25 ? rand() * tau : grain * (0.25 + 0.3 * (1 - r))) +
         0.09 * sin(17 * r + arm);
-    const x = r * cos(a),
-      y = r * sin(a) * (core ? 0.71 : 0.49);
     return [
-      x * 0.97 - y * 0.4,
-      x * 0.35 + y * 0.94 + noise() * (core ? 0.044 : 0.029),
-      r * sin(a) * 0.4,
+      r * cos(a),
+      r * sin(a),
+      noise() * (core ? 0.085 : 0.024),
       Math.min(0.99, 0.1 + 0.8 * r + grain * 0.12),
     ];
   }
@@ -214,13 +212,50 @@ export function sampleFormations(count: number) {
     ];
   }
   const generators = [galaxy, battery, photovoltaic, lattice, architecture];
-  return generators.map((generate) => {
-    const buffer = new Int16Array(count * 4);
+  // Match similar angular sectors so a spiral arm can flow into an electrode rim
+  // without every grain crossing the center. Scramble the matched ranks once so
+  // a smaller draw range still samples the whole specimen.
+  const ranks = Uint32Array.from({ length: count }, (_, i) => i);
+  for (let i = count - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    const tmp = ranks[i];
+    ranks[i] = ranks[j];
+    ranks[j] = tmp;
+  }
+  const keys = new Uint16Array(count),
+    offsets = new Uint32Array(96 * 8 * 4);
+  const packed = new Int16Array(count * 4);
+  return generators.map((generate, shape) => {
+    offsets.fill(0);
     for (let i = 0; i < count; i++) {
-      const p = generate();
+      const point = generate();
       for (let j = 0; j < 4; j++)
-        buffer[4 * i + j] = Math.round(Math.max(-1, Math.min(1, p[j])) * 32767);
+        packed[i * 4 + j] = Math.round(Math.max(-1, Math.min(1, point[j])) * 32767);
+      let [x, y, z] = point;
+      if (shape === 0) {
+        const inclined = 0.5 * y - 0.866 * z;
+        z = 0.866 * y + 0.5 * z;
+        y = 0.334 * x + 0.943 * inclined;
+        x = 0.943 * x - 0.334 * inclined;
+      }
+      const sector = Math.min(95, Math.floor(96 * (Math.atan2(y, x) / tau + 0.5)));
+      const radius = Math.min(7, Math.floor(Math.sqrt(x * x + y * y) * 8));
+      const depth = Math.max(0, Math.min(3, Math.floor((z + 1) * 2)));
+      const key = (sector * 8 + radius) * 4 + depth;
+      keys[i] = key;
+      offsets[key]++;
     }
-    return buffer;
+    let offset = 0;
+    for (let b = 0; b < offsets.length; b++) {
+      const n = offsets[b];
+      offsets[b] = offset;
+      offset += n;
+    }
+    const result = new Int16Array(count * 4);
+    for (let i = 0; i < count; i++) {
+      const dst = 4 * ranks[offsets[keys[i]]++];
+      for (let j = 0; j < 4; j++) result[dst + j] = packed[4 * i + j];
+    }
+    return result;
   });
 }
