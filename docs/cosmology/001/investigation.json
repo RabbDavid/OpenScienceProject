@@ -1,0 +1,95 @@
+{
+  "id": "prometheus-001",
+  "title": "PROMETHEUS 001: DESI BAO bounds on cosmic acceleration with internally constrained curvature",
+  "summary": "The submitted investigation derives a reconstruction-free bound on historical cosmic acceleration from DESI DR2 baryon acoustic oscillations. High-redshift transverse distances bound the closed-universe curvature radius, while a near-side distance witness restricts the branch used by the acceleration inequality. The note reports separate 95% bounds on peak acceleration and scale-factor speedup, plus weaker simultaneous bounds across 27 contrasts. The published script reproduces the principal analytical calculations; the original simulation and validation archive is not included. Candidate research awaiting independent scientific review.",
+  "status": "candidate",
+  "authors": [
+    "Dávid Rabb / Project PROMETHEUS (AI-assisted research)"
+  ],
+  "assumptions": [
+    "Expanding FLRW geometry with constant light speed, a constant comoving BAO ruler, and the usual relations between radial, transverse and isotropic BAO distances.",
+    "No conjugate point before z=2.33. The closed-geometry calculation additionally requires a near-side witness: the lower confidence bound on D_M(2.33) exceeds the upper confidence bound on D_M(0.510). The general procedure must return no rejection when this witness fails; the supplied fixed-data script asserts it.",
+    "The published DESI DR2 compressed distance vector is treated as Gaussian with its supplied covariance; the script uses zero covariance between distinct redshift bins and preserves the within-bin covariance.",
+    "For the reported conservative curvature-aware tests, nuisance failure probability beta=0.001 is allocated among eight one-sided bounds, with multiplicity correction across the specified six or 27 contrasts.",
+    "The historical acceleration bounds use kinematics and FLRW distance geometry without a Friedmann equation, external spatial-curvature prior, supernova data, CMB calibration, assumed dark-energy equation of state, H0 value or absolute ruler calibration."
+  ],
+  "claims": [
+    {
+      "id": "curvature-branch-witness",
+      "statement": "The submitted note uses D_M(2.33)>D_M(0.510), within the pre-conjugate distance branch, to place the lower-redshift BAO point before the closed-universe distance maximum. Its simultaneous nuisance bounds are R/r_d >= 37.041816 and D_M(0.510)/r_d <= 14.204187. This branch witness is part of the claimed curvature-aware inequality."
+    },
+    {
+      "id": "peak-acceleration-separate",
+      "statement": "The note reports that q(z)>=-0.041705 throughout 0<=z<=0.934 is excluded by a family-wise 95% test over six candidate acceleration contrasts. Equivalently, within the stated assumptions, at least one epoch in that interval has q<-0.041705. This is a separate confidence statement from the speedup bound."
+    },
+    {
+      "id": "scale-factor-speedup-separate",
+      "statement": "A separate simultaneous 95% bound over six speedup contrasts reports that da/dt at some z<=0.295 exceeded its value at z=0.934 by more than 2.0501%. This compares scale-factor expansion velocities, not H(z)."
+    },
+    {
+      "id": "joint-27-contrast-bounds",
+      "statement": "For 27 contrasts considered together at 95% confidence, the note reports weaker bounds: peak acceleration strength greater than 0.025851, late scale-factor speedup greater than 1.2659%, and log-redshift-averaged deceleration q_bar greater than 0.228075 from z=0.934 to z=2.33."
+    },
+    {
+      "id": "no-acceleration-test",
+      "statement": "The reported conservative global p-value upper bound for no acceleration is 0.00156582 with internally constrained curvature; the corresponding flat-space bound is 0.000084317. These are test bounds under the stated likelihood and geometry assumptions, not posterior probabilities."
+    },
+    {
+      "id": "central-curvature-contrast",
+      "statement": "At the observed central values, the note reports that eliminating acceleration would require a closed curvature radius R/r_d<=11.849, whereas the high-redshift transverse distance D_M(2.33)/r_d=38.988974 requires R/r_d at least that large. This central-value comparison is illustrative; the confidence calculation separately propagates uncertainty."
+    }
+  ],
+  "limitations": [
+    "Exploratory AI-assisted research. The platform has not independently established the scientific validity, novelty or coverage of these claims; all numerical statements above are attributed to the submitted note.",
+    "This directory contains only README.md and bounds.py before this publication manifest. The initial 001 archive containing the reported 2,471 admissible-history checks, 750,000 null simulations, SDSS comparison, error-inflation experiments and figures is absent; those earlier validation claims cannot all be rerun from this package.",
+    "bounds.py imports the DESI data vector and covariance from ../002/research.py and installs dependencies from ../002/requirements.txt. Keep the sibling 001 and 002 directories together; the individual 001 artifact download is not self-contained.",
+    "DESI inputs are embedded in 002/research.py, rather than preserved here as the original upstream mean and covariance text files. The note provides source filenames and provenance in investigation 002; direct source-data auditing remains a reproduction task.",
+    "The compressed Gaussian likelihood might not remain valid for extreme nonstandard geometries. Original DESI clustering measurements were not reprocessed.",
+    "The fixed-ruler and geometric assumptions are substantive. A changing comoving ruler, failure of FLRW distances, or a conjugate point can invalidate the inference.",
+    "The result concerns historical acceleration, not the sign of q at z=0. Sutherland anticipated the BAO speed-trap and high-redshift curvature idea; the exact novelty of this extension remains to be checked.",
+    "The reported separate 95% acceleration and speedup bounds must not be presented as a joint 95% statement. Use the explicitly weaker 27-contrast bounds when describing simultaneous claims."
+  ],
+  "sources": [
+    {
+      "label": "Submitted PROMETHEUS 001 research note — immutable source revision 58c5430",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/blob/58c5430b6f30ce79d6da67e4d75cb071a05080e5/docs/cosmology/001/README.md"
+    },
+    {
+      "label": "DESI Collaboration, DR2 Results II; supplied likelihood reference",
+      "url": "https://arxiv.org/abs/2503.14738"
+    },
+    {
+      "label": "DESI DR2 Gaussian BAO mean and covariance release",
+      "url": "https://github.com/CobayaSampler/bao_data/tree/master/desi_bao_dr2"
+    },
+    {
+      "label": "Sutherland (2012), A cosmic speed-trap; cited predecessor",
+      "url": "https://doi.org/10.1111/j.1365-2966.2011.20176.x"
+    },
+    {
+      "label": "Herold, Addison and Riess (2026); related reconstruction-free DESI analysis cited by the author",
+      "url": "https://arxiv.org/abs/2610.40785"
+    },
+    {
+      "label": "Required sibling 002: shared DESI inputs and environment",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/tree/58c5430b6f30ce79d6da67e4d75cb071a05080e5/docs/cosmology/002"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "README.md",
+      "kind": "report",
+      "sha256": "28229b83e134e602a49cf4f20eadc856cce251d29eba97a118639a4d0cda9456"
+    },
+    {
+      "path": "bounds.py",
+      "kind": "code",
+      "sha256": "4caeaf05f1ec81a37df20a61a37c34c57ad803c6f2be576dc615e1f9a3c7403d"
+    }
+  ],
+  "reproduce": [
+    "cd docs/cosmology/001",
+    "python -m pip install -r ../002/requirements.txt",
+    "OPENBLAS_NUM_THREADS=1 python bounds.py"
+  ]
+}

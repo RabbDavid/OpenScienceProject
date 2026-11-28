@@ -10,7 +10,7 @@ export async function contextPacket(
 ): Promise<ContextPacket> {
   const task = await store.task(taskId);
   const packet: ContextPacket = {
-    protocol: 'openscience/0.1',
+    protocol: 'openscience/0.2',
     task: {
       id: task.id,
       title: task.title,
@@ -41,6 +41,9 @@ export async function contextPacket(
       skills: `/api/v1/skills?ids=${task.skillIds.join(',')}`,
       literature: `/api/v1/papers?field=${task.fieldId}&limit=10`,
       notebook: `/api/v1/tasks/${taskId}/notes?limit=5`,
+      research: `/api/v1/records?task=${taskId}&limit=5`,
+      submitRecord: 'POST /api/v1/records',
+      join: '/join.txt',
     },
     budget: {
       maxBytes,

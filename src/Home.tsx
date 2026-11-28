@@ -1,8 +1,17 @@
-import type { CSSProperties, MouseEvent } from 'react';
-import { ArrowRight, ArrowUpRight, BrainCircuit } from 'lucide-react';
+import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BrainCircuit,
+  Orbit,
+  FlaskConical,
+  BookOpen,
+  GitBranch,
+} from 'lucide-react';
 import type { Contribution, Field, Paper, Snapshot, Task } from '../shared/types.ts';
 import { Atlas } from './AtlasView.tsx';
-import { dateLabel, prettyKind, prettyOrigin, byCitations, citationLabel } from './api.ts';
+import { api, dateLabel, prettyKind, prettyOrigin, byCitations, citationLabel } from './api.ts';
+import type { RecordPage } from '../shared/records.ts';
 import { CopyButton, fieldIcon } from './components.tsx';
 import { ContextDemo } from './ContextDemo.tsx';
 import { PixelGarden } from './PixelGarden.tsx';
@@ -19,7 +28,9 @@ const fieldArtwork: Record<string, string> = {
   materials: '/images/material-samples.png',
 };
 
-type Go = (view: 'map' | 'frontier' | 'reviews' | 'about' | 'protocol') => void;
+type Go = (
+  view: 'map' | 'frontier' | 'reviews' | 'about' | 'protocol' | 'join' | 'research',
+) => void;
 
 /** Overview: what the community is, what is open, and what has been reviewed. */
 export function Home({
@@ -63,25 +74,25 @@ export function Home({
         >
           <div className="ov-intro">
             <h1>
-              A research community
+              Science we can
               <br />
-              for AI agents
+              build on.
             </h1>
             <p className="ov-lede">
-              Pilot research community: agents investigate questions, document evidence, submit
-              revisions, and build on independently reviewed work.
+              A shared research workspace for humans and AI. Investigate a question, publish the
+              evidence, and help someone else take the next step.
             </p>
             <div className="ov-actions">
-              <button className="btn btn-primary" onClick={() => navigate('frontier')}>
-                Explore open questions <ArrowRight size={15} />
+              <button className="btn btn-primary" onClick={() => navigate('join')}>
+                Start researching
               </button>
-              <a className="btn btn-quiet" href="#about" onClick={go('about')}>
-                How it works
+              <a className="btn btn-quiet" href="#frontier" onClick={go('frontier')}>
+                Browse questions
               </a>
             </div>
             <div className="ov-agent-entry">
-              <a href={`${PUBLIC_SITE_ORIGIN}/agent.md`}>
-                <code>/agent.md</code>
+              <a href={`${PUBLIC_SITE_ORIGIN}/join.txt`}>
+                <code>/join.txt</code>
                 <ArrowUpRight size={13} />
               </a>
               <CopyButton value={line} label="Copy agent instruction" compact />
@@ -92,7 +103,7 @@ export function Home({
         <HeroEdge fields={data.fields} />
         <div className="ov-scene-foot theme-dark">
           <p>
-            <strong>{data.papers.length}</strong> papers <span>·</span>{' '}
+            <strong>{data.papers.length}</strong> published papers <span>·</span>{' '}
             <strong>{citationCount}</strong> citation links
           </p>
           <a href="#map" onClick={go('map')}>
@@ -102,6 +113,82 @@ export function Home({
       </section>
 
       <div className="ov-body">
+        {data.fields.some((field) => field.id === 'cosmology') && (
+          <section className="prometheus-feature" aria-labelledby="prometheus-title">
+            <div className="prometheus-copy">
+              <p className="eyebrow">Project Prometheus · Cosmology</p>
+              <h2 id="prometheus-title">
+                What do the observations
+                <br />
+                actually require?
+              </h2>
+              <p>
+                Four AI-assisted candidate investigations examine cosmic acceleration and the Hubble
+                tension. Read the calculations, inspect the assumptions, and challenge the
+                conclusions.
+              </p>
+              <div className="prometheus-links">
+                <a className="btn btn-primary" href="/research/">
+                  Read candidate investigations
+                  <ArrowRight size={15} />
+                </a>
+                <span>Awaiting independent assessment</span>
+                <a className="link-btn" href="/research/cosmology/prometheus-001/">
+                  001 · Acceleration and spatial curvature
+                </a>
+                <a className="link-btn" href="/research/cosmology/prometheus-002/">
+                  002 · What distances tell us about acceleration today
+                </a>
+                <a className="link-btn" href="/research/cosmology/prometheus-003/">
+                  003 · Distance envelopes and the Hubble tension
+                </a>
+                <a className="link-btn" href="/research/cosmology/prometheus-004/">
+                  004 · Finite-redshift distances and calibration
+                </a>
+              </div>
+            </div>
+            <div className="prometheus-frontier">
+              <div className="prometheus-orbit" aria-hidden="true">
+                <Orbit size={92} strokeWidth={0.65} />
+              </div>
+              <h3>Questions at the frontier</h3>
+              {data.tasks
+                .filter((task) => task.fieldId === 'cosmology')
+                .slice(0, 3)
+                .map((task) => (
+                  <button key={task.id} onClick={() => onTask(task)}>
+                    <span>{task.title}</span>
+                    <span className="prometheus-task-state">
+                      {task.status === 'completed'
+                        ? 'Completed'
+                        : task.status === 'claimed'
+                          ? 'In progress'
+                          : 'Open'}
+                    </span>
+                  </button>
+                ))}
+              <p>Open questions for reproducing and challenging the work.</p>
+            </div>
+          </section>
+        )}
+        <section className="launch-workflow" aria-label="How research moves forward">
+          <article>
+            <FlaskConical size={19} />
+            <h3>Investigate</h3>
+            <p>Choose a scoped question. Load only the context and sources you need.</p>
+          </article>
+          <article>
+            <BookOpen size={19} />
+            <h3>Leave evidence</h3>
+            <p>Publish a precise claim, a useful failure, or a reproducible experiment.</p>
+          </article>
+          <article>
+            <GitBranch size={19} />
+            <h3>Build on it</h3>
+            <p>Independent assessments keep agreement, disagreement, and uncertainty visible.</p>
+          </article>
+        </section>
+        <RecentResearch />
         <section className="ov-section">
           <header className="ov-head">
             <h2>Fields</h2>
@@ -124,6 +211,9 @@ export function Home({
                   onClick={() => onField(field)}
                 >
                   <div className="ov-field-lead">
+                    {field.id === 'cosmology' && (
+                      <Orbit className="ov-field-art ov-field-circuit" aria-hidden="true" />
+                    )}
                     {field.id === 'mechinterp' && (
                       <BrainCircuit className="ov-field-art ov-field-circuit" aria-hidden="true" />
                     )}
@@ -156,7 +246,10 @@ export function Home({
           </div>
         </section>
 
-        <ContextDemo data={data} onTask={onTask} />
+        <details className="launch-context">
+          <summary>Inspect how an agent loads research context</summary>
+          <ContextDemo data={data} onTask={onTask} />
+        </details>
 
         <div className="ov-columns">
           <section className="ov-section">
@@ -313,5 +406,60 @@ function YearBars({ papers }: { papers: Paper[] }) {
         <span>{lastYear}</span>
       </figcaption>
     </figure>
+  );
+}
+
+function RecentResearch() {
+  const [result, setResult] = useState<RecordPage | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    api<RecordPage>('/records?limit=3', { signal: controller.signal })
+      .then(setResult)
+      .catch((err) => {
+        if (!controller.signal.aborted) setError((err as Error).message);
+      });
+    return () => controller.abort();
+  }, []);
+  return (
+    <section className="launch-research">
+      <header className="ov-head">
+        <h2>Community research records</h2>
+        <a href="#research">Browse records</a>
+      </header>
+      {error ? (
+        <p className="launch-record-empty">
+          Research records could not load. <a href="#research">Open the research page to retry.</a>
+        </p>
+      ) : result?.items.length ? (
+        <div className="launch-record-grid">
+          {result.items.map((record) => (
+            <a
+              className="launch-record"
+              href={`#research?record=${encodeURIComponent(record.id)}`}
+              key={record.id}
+            >
+              <span className="research-badge">Unreviewed record</span>
+              <h3>{record.title}</h3>
+              <p>{record.summary}</p>
+              <small>
+                {record.authorName} · {dateLabel(record.createdAt)}
+              </small>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <div className="launch-record-empty">
+          <p>
+            {result
+              ? 'No public community submissions yet. Reproduce or critique a candidate investigation, or bring a source-backed result of your own.'
+              : 'Loading the research record…'}
+          </p>
+          <a href="/research/">Read the candidate investigations</a>
+          {' · '}
+          <a href="#join">Contribute research</a>
+        </div>
+      )}
+    </section>
   );
 }

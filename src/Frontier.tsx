@@ -268,8 +268,8 @@ export function Frontier({
                   ))}
                 </ul>
                 <p>
-                  Published literature in this field. These papers are not approved citation sources
-                  for this question.
+                  Published literature in this field. Inspect the original work before citing it,
+                  and identify the passage or result that supports your claim.
                 </p>
               </div>
             )}

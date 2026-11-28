@@ -24,6 +24,15 @@ interface FieldPlan {
 }
 
 const plans: Record<FieldId, FieldPlan> = {
+  cosmology: {
+    seeds: [
+      'DESI DR2 Results II: Measurements of Baryon Acoustic Oscillations and Cosmological Constraints',
+      'A cosmic speed-trap: a gravity-independent test of cosmic acceleration using baryon acoustic oscillations',
+      'Model-independent and reconstruction-free evidence for cosmic acceleration from DESI baryon acoustic oscillations',
+    ],
+    topic: /cosmolog|cosmic|baryon.acoustic|dark.energy|expansion|hubble|curvature/i,
+    exclude: /weapon|military/i,
+  },
   batteries: {
     seeds: [
       'Data-driven prediction of battery cycle life before capacity degradation',

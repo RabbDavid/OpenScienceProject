@@ -1348,7 +1348,8 @@ function AtlasPanel({
           {citedBy.map(paperLink)}
         </PanelList>
         <p className="panel-note">
-          Background reading. Contributions cite a question’s approved sources.
+          Background reading. Inspect the original work and its supporting passages before citing it
+          in a research record.
         </p>
       </>
     );

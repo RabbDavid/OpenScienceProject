@@ -1,6 +1,6 @@
 {
   "name": "openscience-commons",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,10 +12,10 @@
     }
   },
   "scripts": {
-    "dev": "tsx watch server/index.ts",
-    "build": "tsc --noEmit && vite build && tsx scripts/build-manifest.ts",
-    "start": "tsx server/index.ts --production",
-    "test": "tsx --test tests/*.test.ts",
+    "dev": "node --import tsx server/index.ts",
+    "build": "tsc --noEmit && vite build && node --import tsx scripts/build-manifest.ts && node --import tsx scripts/build-pages.ts",
+    "start": "node --import tsx server/index.ts --production",
+    "test": "node --import tsx --test tests/*.test.ts",
     "probe:agent": "tsx scripts/probe-agent.ts",
     "probe:mcp": "tsx scripts/probe-mcp.ts",
     "check": "npm run build && npm test",

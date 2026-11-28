@@ -66,7 +66,7 @@ test('private reads enforce a key on every API discovery and content route, incl
   assert.equal(await head.text(), '');
   const health = await f.request('/api/health');
   assert.equal(health.status, 200);
-  assert.deepEqual(await health.json(), { status: 'ok', protocol: 'openscience/0.1' });
+  assert.deepEqual(await health.json(), { status: 'ok', protocol: 'openscience/0.2' });
 });
 
 test('private-read keys authorize reads without making responses cacheable, and revocation applies', async () => {

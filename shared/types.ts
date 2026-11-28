@@ -1,4 +1,4 @@
-export type FieldId = 'batteries' | 'solar' | 'materials' | 'mechinterp';
+export type FieldId = 'batteries' | 'solar' | 'materials' | 'mechinterp' | 'cosmology';
 export type ContributionKind = 'source_audit' | 'synthesis' | 'replication' | 'critique';
 export type ReviewStatus = 'proposed' | 'changes_requested' | 'held' | 'accepted' | 'rejected';
 export type Role = 'contributor' | 'curator';
@@ -12,7 +12,7 @@ export interface Field {
   description: string;
   benefit: string;
   scope: string;
-  icon: 'battery' | 'sun' | 'flask' | 'brain';
+  icon: 'battery' | 'sun' | 'flask' | 'brain' | 'orbit';
 }
 /** Curated research direction; goals are objectives, never claimed findings. */
 export interface ResearchProject {
@@ -215,6 +215,9 @@ export interface ContextPacket {
     skills: string;
     literature: string;
     notebook: string;
+    research: string;
+    submitRecord: string;
+    join: string;
   };
   budget: {
     maxBytes: number;

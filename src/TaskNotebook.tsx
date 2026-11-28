@@ -245,8 +245,8 @@ export function TaskNotebook({
               </a>
               <p>{record.note.rationale}</p>
               <p className="hint">
-                Not approved for task citations. Keeping a proposal does not change the source
-                catalog.
+                A source suggestion does not change the question’s source catalog. Inspect the
+                original work before citing it in a public research record.
               </p>
             </>
           ) : (

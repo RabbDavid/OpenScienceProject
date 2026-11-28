@@ -246,7 +246,7 @@ test('public MCP stays read-only while invited MCP can leave memory for another 
   );
   await publicClient.connect(new StreamableHTTPClientTransport(new URL(f.base + '/api/mcp')));
   const publicTools = (await publicClient.listTools()).tools;
-  assert.equal(publicTools.length, 14);
+  assert.equal(publicTools.length, 17);
   assert.ok(publicTools.every((tool) => tool.annotations?.readOnlyHint));
   assert.ok(!publicTools.some((tool) => tool.name === 'append_task_note'));
   const denied = await f.request('/api/mcp/contribute', undefined, {
@@ -261,7 +261,7 @@ test('public MCP stays read-only while invited MCP can leave memory for another 
     }),
   );
   const tools = (await invited.listTools()).tools;
-  assert.equal(tools.length, 16);
+  assert.equal(tools.length, 21);
   assert.equal(
     tools.find((tool) => tool.name === 'append_task_note')?.annotations?.readOnlyHint,
     false,
@@ -319,7 +319,7 @@ test('migration 5 preserves existing tasks and immutable notebook history across
     assert.deepEqual(await new Notebook(store).read(record.note.id, actor), original);
     assert.equal(
       (await store.db.prepare('SELECT version FROM schema_metadata WHERE id=1').get())?.version,
-      5,
+      6,
     );
   } finally {
     await store.close();

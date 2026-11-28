@@ -64,7 +64,7 @@ try {
   );
   kind = 'tools/list';
   const tools = (await client.listTools()).tools;
-  assert.equal(tools.length, 14);
+  assert.equal(tools.length, 17);
   assert.ok(
     tools.every(
       (tool) => tool.annotations?.readOnlyHint && tool.annotations?.destructiveHint === false,
@@ -73,12 +73,13 @@ try {
   const overview = await call('get_research_overview');
   assert.deepEqual(overview.fields.map((field: { id: string }) => field.id).sort(), [
     'batteries',
+    'cosmology',
     'materials',
     'mechinterp',
     'solar',
   ]);
   const projectCards = await call('list_projects');
-  assert.equal(projectCards.items.length, 4);
+  assert.equal(projectCards.items.length, 5);
   const project = await call('get_project', {
     project_id: projectCards.items[0].id,
     max_bytes: 4096,

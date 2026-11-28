@@ -3,3 +3,6 @@ dist
 data
 .local
 package-lock.json
+
+# Preserve received scientific source and artifact bytes; manifests verify their hashes.
+docs/cosmology/**

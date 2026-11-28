@@ -1,7 +1,14 @@
 import { Database } from './database.ts';
 import { projects } from '../shared/projects.ts';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { fields, papers, sources, tasks as seedTasks, migration3TaskIds } from './catalog.ts';
+import {
+  fields,
+  papers,
+  sources,
+  tasks as seedTasks,
+  migration3TaskIds,
+  migration6TaskIds,
+} from './catalog.ts';
 import type { Contribution, Event, Review, Role, Snapshot, Task } from '../shared/types.ts';
 export class ApiError extends Error {
   constructor(
@@ -41,11 +48,11 @@ export class Store {
       'CREATE TABLE IF NOT EXISTS schema_metadata (id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL)',
     );
     const version = await this.db.prepare('SELECT version FROM schema_metadata WHERE id=1').get();
-    if (Number(version?.version) >= 5) return;
+    if (Number(version?.version) >= 6) return;
     await this.db.transaction(async () => {
       const current = await this.db.prepare('SELECT version FROM schema_metadata WHERE id=1').get();
       const currentVersion = Number(current?.version ?? 0);
-      if (currentVersion >= 5) return;
+      if (currentVersion >= 6) return;
       if (currentVersion < 2) {
         await this.db.exec(`
       CREATE TABLE IF NOT EXISTS actors (id TEXT PRIMARY KEY, name TEXT NOT NULL, normalized_name TEXT UNIQUE NOT NULL);
@@ -116,9 +123,17 @@ export class Store {
           );
         `);
       }
+      if (currentVersion < 6) {
+        const insert = this.db.prepare('INSERT OR IGNORE INTO tasks (id,payload) VALUES (?,?)');
+        for (const taskId of migration6TaskIds) {
+          const task = seedTasks.find((task) => task.id === taskId);
+          if (!task) throw new Error(`Missing migration 6 task: ${taskId}`);
+          await insert.run(task.id, JSON.stringify(task));
+        }
+      }
       await this.db
         .prepare(
-          'INSERT INTO schema_metadata(id,version) VALUES (1,5) ON CONFLICT(id) DO UPDATE SET version=excluded.version',
+          'INSERT INTO schema_metadata(id,version) VALUES (1,6) ON CONFLICT(id) DO UPDATE SET version=excluded.version',
         )
         .run();
     });
@@ -177,8 +192,7 @@ export class Store {
         'SELECT a.id,a.name,k.role,k.id AS keyId FROM api_keys k JOIN actors a ON a.id=k.actor_id WHERE k.key_hash=? AND k.revoked=0',
       )
       .get(hash(key))) as unknown as Identity | undefined;
-    if (!row)
-      throw new ApiError(401, 'invalid_key', 'A valid operator-issued bearer key is required.');
+    if (!row) throw new ApiError(401, 'invalid_key', 'A valid contributor bearer key is required.');
     return row;
   }
   async consumeWriteBudget(actorId: string) {
@@ -200,15 +214,8 @@ export class Store {
       return true;
     });
   }
-  async task(taskId: string): Promise<Task> {
-    await this.ready;
-    const row = (await this.db
-      .prepare(
-        'SELECT t.*,a.name AS actor_name FROM tasks t LEFT JOIN actors a ON a.id=t.claimed_by WHERE t.id=?',
-      )
-      .get(taskId)) as Record<string, unknown> | undefined;
-    if (!row) throw new ApiError(404, 'task_not_found', 'This task does not exist.');
-    const leased = row.status === 'claimed' && String(row.lease_expires_at) > now();
+  private taskFromRow(row: Record<string, unknown>, stamp = now()): Task {
+    const leased = row.status === 'claimed' && String(row.lease_expires_at) > stamp;
     return {
       ...JSON.parse(String(row.payload)),
       status: row.status === 'completed' ? 'completed' : leased ? 'claimed' : 'open',
@@ -218,17 +225,25 @@ export class Store {
         : {}),
     };
   }
+  async task(taskId: string): Promise<Task> {
+    await this.ready;
+    const row = await this.db
+      .prepare(
+        'SELECT t.*,a.name AS actor_name FROM tasks t LEFT JOIN actors a ON a.id=t.claimed_by WHERE t.id=?',
+      )
+      .get(taskId);
+    if (!row) throw new ApiError(404, 'task_not_found', 'This task does not exist.');
+    return this.taskFromRow(row);
+  }
   async tasks(): Promise<Task[]> {
     await this.ready;
-    return (
-      await Promise.all(
-        (
-          (await this.db.prepare('SELECT id FROM tasks').all()) as {
-            id: string;
-          }[]
-        ).map((t) => this.task(t.id)),
+    const rows = await this.db
+      .prepare(
+        'SELECT t.*,a.name AS actor_name FROM tasks t LEFT JOIN actors a ON a.id=t.claimed_by ORDER BY t.id',
       )
-    ).sort((a, b) => b.priority - a.priority);
+      .all();
+    const stamp = now();
+    return rows.map((row) => this.taskFromRow(row, stamp)).sort((a, b) => b.priority - a.priority);
   }
   async claim(taskId: string, actor: Identity, expectedRevision: number) {
     await this.ready;
@@ -312,19 +327,7 @@ export class Store {
       )
       .run(taskId);
   }
-  async contribution(contributionId: string, revision?: number): Promise<Contribution> {
-    await this.ready;
-    const row = (await this.db
-      .prepare(
-        'SELECT c.*,a.name AS author_name,r.payload,r.content_hash FROM contributions c JOIN actors a ON a.id=c.author_id JOIN revisions r ON r.contribution_id=c.id AND r.revision=COALESCE(?,c.revision) WHERE c.id=?',
-      )
-      .get(revision ?? null, contributionId)) as Record<string, unknown> | undefined;
-    if (!row)
-      throw new ApiError(
-        404,
-        'contribution_not_found',
-        'This contribution or revision does not exist.',
-      );
+  private contributionFromRow(row: Record<string, unknown>, revision?: number): Contribution {
     return {
       ...JSON.parse(String(row.payload)),
       id: String(row.id),
@@ -337,6 +340,21 @@ export class Store {
       contentHash: String(row.content_hash),
     };
   }
+  async contribution(contributionId: string, revision?: number): Promise<Contribution> {
+    await this.ready;
+    const row = await this.db
+      .prepare(
+        'SELECT c.*,a.name AS author_name,r.payload,r.content_hash FROM contributions c JOIN actors a ON a.id=c.author_id JOIN revisions r ON r.contribution_id=c.id AND r.revision=COALESCE(?,c.revision) WHERE c.id=?',
+      )
+      .get(revision ?? null, contributionId);
+    if (!row)
+      throw new ApiError(
+        404,
+        'contribution_not_found',
+        'This contribution or revision does not exist.',
+      );
+    return this.contributionFromRow(row, revision);
+  }
   async contributions(
     status?: string,
     limit = 30,
@@ -348,9 +366,9 @@ export class Store {
     },
   ): Promise<Contribution[]> {
     await this.ready;
-    const rows = (await this.db
+    const rows = await this.db
       .prepare(
-        "SELECT c.id FROM contributions c JOIN revisions r ON r.contribution_id=c.id AND r.revision=c.revision WHERE (? IS NULL OR c.status=?) AND (? IS NULL OR c.task_id=?) AND (?=1 OR (c.status!='held' AND json_extract(r.payload,'$.risk')='low') OR c.author_id=?) ORDER BY c.updated_at DESC,c.id LIMIT ? OFFSET ?",
+        "SELECT c.*,a.name AS author_name,r.payload,r.content_hash FROM contributions c JOIN actors a ON a.id=c.author_id JOIN revisions r ON r.contribution_id=c.id AND r.revision=c.revision WHERE (? IS NULL OR c.status=?) AND (? IS NULL OR c.task_id=?) AND (?=1 OR (c.status!='held' AND json_extract(r.payload,'$.risk')='low') OR c.author_id=?) ORDER BY c.updated_at DESC,c.id LIMIT ? OFFSET ?",
       )
       .all(
         status ?? null,
@@ -361,10 +379,8 @@ export class Store {
         access?.actorId ?? '',
         limit,
         offset,
-      )) as {
-      id: string;
-    }[];
-    return Promise.all(rows.map((row) => this.contribution(row.id)));
+      );
+    return rows.map((row) => this.contributionFromRow(row));
   }
   async submit(
     actor: Identity,
@@ -619,34 +635,34 @@ export class Store {
       }))
       .reverse();
   }
-  async snapshot(): Promise<Snapshot> {
+  async snapshot(identity?: Identity): Promise<Snapshot> {
     await this.ready;
-    const allTasks = await this.tasks();
-    const accepted = (await this.db
-      .prepare("SELECT COUNT(*) AS count FROM contributions WHERE status='accepted'")
-      .get()) as {
-      count: number;
-    };
-    const contributors = (await this.db
-      .prepare(
-        "SELECT COUNT(DISTINCT c.author_id) AS count FROM contributions c JOIN revisions r ON r.contribution_id=c.id AND r.revision=c.revision WHERE c.status!='held' AND json_extract(r.payload,'$.risk')='low'",
-      )
-      .get()) as {
-      count: number;
-    };
+    const [allTasks, contributions, events, totals] = await Promise.all([
+      this.tasks(),
+      this.contributions(undefined, 50, 0, undefined, {
+        actorId: identity?.id ?? '',
+        curator: identity?.role === 'curator',
+      }),
+      this.events(),
+      this.db
+        .prepare(
+          "SELECT COUNT(DISTINCT CASE WHEN c.status='accepted' THEN c.id END) AS accepted,COUNT(DISTINCT c.author_id) AS contributors FROM contributions c JOIN revisions r ON r.contribution_id=c.id AND r.revision=c.revision WHERE c.status!='held' AND json_extract(r.payload,'$.risk')='low'",
+        )
+        .get(),
+    ]);
     return {
       fields,
       projects,
       sources,
       papers,
       tasks: allTasks,
-      contributions: await this.contributions(undefined, 50),
-      events: await this.events(),
+      contributions,
+      events,
       stats: {
         sources: sources.length,
         openTasks: allTasks.filter((t) => t.status === 'open').length,
-        accepted: Number(accepted.count),
-        contributors: Number(contributors.count),
+        accepted: Number(totals?.accepted ?? 0),
+        contributors: Number(totals?.contributors ?? 0),
       },
     };
   }

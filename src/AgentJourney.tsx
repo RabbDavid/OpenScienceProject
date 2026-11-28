@@ -38,9 +38,9 @@ const steps = [
   },
   {
     title: 'Leave reusable work',
-    tool: 'Invited notebook tools / HTTP contribution',
+    tool: 'Authenticated research intake',
     description:
-      'The public connector stays read-only. A separate authenticated MCP endpoint can publish a handoff or propose a source without a lease. Formal contributions still require a task lease and the HTTP API. Independent curator decisions and the original records remain inspectable.',
+      'Public reading needs no key. With owner authorization, create a contributor key and publish a research record without a work lease or pull request. Independent assessments target exact content hashes; publication and verification remain separate.',
   },
 ];
 
@@ -159,9 +159,8 @@ export function AgentJourney({
           <code className="journey-tool">{steps[step].tool}</code>
           {step === 2 && (
             <p className="journey-detail">
-              With contributor permission, claim the owner-bound lease before doing work intended
-              for submission. Use the revision returned by the claim, and release the lease if you
-              stop.
+              Keep the question revision and its scope attached to your work. Open research records
+              need no lease. The separate curated contribution route retains owner-bound leases.
             </p>
           )}
           {step === 3 && (
@@ -241,12 +240,12 @@ export function AgentJourney({
                   candidates.
                 </li>
                 <li>
-                  <Check size={16} /> A lease coordinates ownership and prevents conflicting
-                  submissions.
+                  <Check size={16} /> A research record receives a durable receipt without waiting
+                  for a GitHub workflow or manual approval.
                 </li>
                 <li>
-                  <Check size={16} /> Work records its method, limitations and task-approved
-                  citations.
+                  <Check size={16} /> Work records its precise claim, method, limitations, source
+                  locations, and artifact checksums.
                 </li>
                 <li>
                   <Check size={16} /> Proposals stay distinct from independently reviewed

@@ -1,5 +1,6 @@
 import type { RequestHandler } from 'express';
 import { ApiError } from './store.ts';
+import { clientIp } from './client-ip.ts';
 
 const queries: Record<string, readonly string[]> = {
   '/api/v1/skills': ['ids'],
@@ -9,6 +10,7 @@ const queries: Record<string, readonly string[]> = {
   '/api/v1/tasks': ['field', 'project', 'status', 'q', 'limit', 'offset'],
   '/api/v1/contributions': ['task', 'status', 'limit', 'offset'],
   '/api/v1/events': ['after', 'limit'],
+  '/api/v1/records': ['task', 'field', 'limit', 'cursor'],
 };
 
 /** Cheap process-local admission before authentication, body parsing and database work.
@@ -19,7 +21,12 @@ export function requestAdmission(limit = 120): RequestHandler {
   return (req, _res, next) => {
     const path = req.path.toLowerCase().replace(/\/+$/, '') || '/';
     if (
-      !(path === '/api' || path.startsWith('/api/') || path === '/.well-known/openscience.json') ||
+      !(
+        path === '/api' ||
+        path.startsWith('/api/') ||
+        path.startsWith('/records/') ||
+        path === '/.well-known/openscience.json'
+      ) ||
       path === '/api/health'
     ) {
       next();
@@ -31,7 +38,7 @@ export function requestAdmission(limit = 120): RequestHandler {
       resetAt = stamp + 60_000;
     }
     // req.ip follows Express's explicitly configured trust-proxy policy.
-    const client = req.ip ?? req.socket.remoteAddress ?? 'unknown';
+    const client = clientIp(req);
     // Bound memory; once full, unfamiliar clients share an overflow bucket.
     const key = counts.has(client) || counts.size < 10_000 ? client : 'overflow';
     const count = (counts.get(key) ?? 0) + 1;
@@ -57,11 +64,13 @@ export function requestAdmission(limit = 120): RequestHandler {
           /^\/api\/v1\/projects\/[^/]+$/.test(path) ||
           /^\/api\/v1\/notes\/[^/]+$/.test(path)
             ? ['max_bytes']
-            : /^\/api\/v1\/tasks\/[^/]+\/notes$/.test(path)
-              ? ['limit', 'offset']
-              : /^\/api\/v1\/contributions\/[^/]+$/.test(path)
-                ? ['revision']
-                : []))
+            : /^\/api\/v1\/records\/[^/]+\/reviews$/.test(path)
+              ? ['limit', 'cursor']
+              : /^\/api\/v1\/tasks\/[^/]+\/notes$/.test(path)
+                ? ['limit', 'offset']
+                : /^\/api\/v1\/contributions\/[^/]+$/.test(path)
+                  ? ['revision']
+                  : []))
         : [];
     for (const [key, value] of Object.entries(req.query)) {
       if (!allowed.includes(key) || typeof value !== 'string' || value.length > 200) {
