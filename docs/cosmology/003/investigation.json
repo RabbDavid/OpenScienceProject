@@ -1,0 +1,182 @@
+{
+  "id": "prometheus-003",
+  "title": "PROMETHEUS 003: DESI distance-envelope bounds on nonphantom Hubble-tension models",
+  "summary": "The submitted investigation derives a componentwise DESI BAO distance envelope for arbitrary positive-density, separately conserved nonphantom dark energy in flat GR, conditional on an early-universe matter-density and ruler calibration. It reports H0 limits and calibration/curvature sensitivity tests. It also preserves a negative result: a frozen cessation fit from investigation 002 transfers poorly to original Pantheon. Approximate CMB geometric fits do not establish cessation and lower H0 for that family. The package contains executable analyses, Pantheon data, its source license and a stored Pantheon result file; scientific review remains outstanding.",
+  "status": "candidate",
+  "authors": [
+    "Dávid Rabb / Project PROMETHEUS (AI-assisted research)"
+  ],
+  "assumptions": [
+    "The main distance-envelope theorem assumes flat general relativity, conserved matter with specified physical density omega_m, nonnegative separately conserved dark energy with w(z)>=-1, and a fixed comoving BAO ruler r_d.",
+    "For the radiation-free envelope, ordinary radiation and neutrino kinetic growth toward the past are nonnegative omitted terms; no general modified-gravity or interacting-dark-sector claim follows.",
+    "The primary inference treats the 13 DESI DR2 compressed distances as Gaussian with their full supplied covariance and uses a fixed nonnegative projection designed at H0=70, omega_m=0.1430 and r_d=147.09 Mpc.",
+    "Calibration-uncertain limits additionally treat Planck-derived omega_m=0.1430+/-0.0011 and r_d=147.09+/-0.26 Mpc as valid Gaussian marginals. They inherit the early-physics assumptions of that calibration; nuisance errors are allocated by a union bound.",
+    "The local-H0 comparison additionally treats 73.04+/-1.04 km/s/Mpc as a Gaussian estimate of the mathematical present expansion rate. Fast transitions may require reassessing that interpretation with calibrated individual supernovae.",
+    "Pantheon tests use the original 40-bin release with statistical diagonal errors plus the full systematic covariance and a profiled magnitude offset. Pantheon and Union overlap and are not independent datasets.",
+    "The CMB supplement uses either fixed Planck central physical densities and an acoustic-angle constraint or approximate Planck distance priors. It is not a full power-spectrum or perturbation likelihood.",
+    "Curved-geometry sensitivity results assume a supplied bounded interval in physical curvature omega_k and a conservative finite interval cover; curvature is not measured internally in this investigation."
+  ],
+  "claims": [
+    {
+      "id": "nonphantom-distance-envelope",
+      "statement": "The submitted derivation states that nonnegative separately conserved nonphantom dark energy in flat GR satisfies H(z)^2 >= H0^2 + 100^2 omega_m[(1+z)^3-1]. This bounds D_H, D_M and D_V above by the radiation-free LCDM distance vector with the same stipulated H0, omega_m and ruler. A fixed nonnegative covariance-normalized projection supplies the proposed one-sided Gaussian test."
+    },
+    {
+      "id": "conditional-h0-bounds",
+      "statement": "The note reports a one-sided 95% H0 upper limit of 69.38976 km/s/Mpc at fixed Planck central omega_m and r_d. Allocating beta=0.01 to their stated Gaussian marginal uncertainties gives the conservative 95% upper limit 70.39621 km/s/Mpc. Both limits are conditional on the stated geometry, conservation laws, likelihood and early calibration."
+    },
+    {
+      "id": "ruler-and-density-requirements",
+      "statement": "At stipulated H0=73.04 km/s/Mpc and omega_m=0.1430, the reported 95% ruler ceiling for the nonphantom class is r_d<142.53323 Mpc. If r_d instead stays 147.09 Mpc, the generalized envelope implies that effective dark-energy density at some 0<z<=2.33 falls below 86.686% of its present value; allowing the stated calibration uncertainty weakens this ratio bound to 90.359%."
+    },
+    {
+      "id": "calibration-and-local-h0-sensitivity",
+      "statement": "Including the stated Gaussian local-H0 uncertainty, the proposed fixed-error-allocation test gives a conservative p-value upper bound of 0.02504. Doubling both early-calibration marginal errors increases it to 0.08602. The separate 12.13-standard-deviation score at exactly H0=73.04 with fixed calibration is not a measured significance of the Hubble tension."
+    },
+    {
+      "id": "failed-frozen-pantheon-transfer",
+      "statement": "For the frozen Union3.1+DESI shapes from 002, original Pantheon gives chi-square 39.36745 for LCDM and 54.08479 for the fixed cessation model, a deterioration of 14.71734. Refitting DESI+Pantheon drives the fixed-transition cutoff to its 1e-7 lower bound and the LCDM-equivalent chi-square 49.57163; no meaningful finite-duration transition improvement is reported."
+    },
+    {
+      "id": "bounded-curvature-sensitivity",
+      "statement": "At fixed early calibration, the note reports H0 95% ceilings of 69.99189 km/s/Mpc over |omega_k|<=0.01 and 72.43726 over |omega_k|<=0.05 using a 400-cell conservative cover. These are externally bounded curvature sensitivity results, not unrestricted-curvature limits."
+    },
+    {
+      "id": "approximate-cmb-comparison",
+      "statement": "With DESI, Union3.1 and approximate CMB distance priors, the reported total chi-squares are 43.75743 for LCDM, 38.35436 for fixed cessation, 38.27552 for a flexible transition and 34.90744 for CPL. Fixed cessation has H0=65.87539 km/s/Mpc versus LCDM 68.50313; this family lowers H0 and does not resolve the high local-H0 discrepancy."
+    },
+    {
+      "id": "reported-stress-checks",
+      "statement": "The author reports 500 synthetic nonphantom histories satisfying the componentwise envelope and a 100,000-realization Gaussian boundary simulation with rejection fraction 0.05096 at nominal 5%. These are author-run numerical checks, not an independent proof or certification of coverage."
+    }
+  ],
+  "limitations": [
+    "Exploratory AI-assisted candidate research awaiting independent scientific review. The broad nonphantom late-time obstruction is established prior work; novelty of this particular confidence construction and finite bounds has not been exhaustively checked.",
+    "The main numerical bounds depend on Planck-derived early calibration and its assumed Gaussian uncertainties. They are not theory-free, not a full CMB result and not a general exclusion of all late-time models.",
+    "The original Pantheon release is not Pantheon+. The identified DES-Dovekie full systematic covariance was not retrieved or analyzed; no claimed result substitutes statistical-only covariance for that missing likelihood.",
+    "The frozen Pantheon transfer result disfavors the particular finite-duration model from 002. Catalogue overlap and calibration ancestry prevent treating it as a fully independent experiment or as a universal exclusion of acceleration cessation.",
+    "The approximate CMB calculation does not evaluate lensing, integrated Sachs-Wolfe effects or transition perturbations and has not established the validity of its compression for extremely rapid histories.",
+    "No raw DESI clustering reanalysis or calibrated individual local-supernova fit is included. A fast transition can affect both compressed-distance validity and the interpretation of a Gaussian H0 measurement.",
+    "Keep sibling directory 002 with this package: the Python analyses import its DESI definitions, Union3.1 matrix and likelihood helpers. pantheon.mjs additionally embeds the DESI vector/covariance; the source note gives upstream blob identifiers, but the original DESI text products are not bundled.",
+    "pantheon_results.json preserves the Pantheon calculation outputs. Other reported numerical tables appear in README.md with scripts that print results; a complete machine-readable run archive and locked numerical environment are not included.",
+    "Extra-error covariance tests set their scales from observed distances and are approximate sensitivity analyses rather than exact new coverage guarantees. The externally bounded curvature conclusions apply only to the stated tested domain."
+  ],
+  "sources": [
+    {
+      "label": "Submitted PROMETHEUS 003 research note — immutable source revision 58c5430",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/blob/58c5430b6f30ce79d6da67e4d75cb071a05080e5/docs/cosmology/003/README.md"
+    },
+    {
+      "label": "DESI DR2 Results II",
+      "url": "https://arxiv.org/abs/2503.14738"
+    },
+    {
+      "label": "DESI BAO data; author records mean blob 8aff444fdb42c0946342aa0011ab287eda097c4c and covariance blob fd8e5697ab61379b07b52efb781ea6713417a4d9",
+      "url": "https://github.com/CobayaSampler/bao_data/tree/master/desi_bao_dr2"
+    },
+    {
+      "label": "Scolnic et al. (2018), original Pantheon sample",
+      "url": "https://arxiv.org/abs/1710.00845"
+    },
+    {
+      "label": "Original Pantheon 40-bin source release; license bundled",
+      "url": "https://github.com/dscolnic/Pantheon/tree/master/Binned_data"
+    },
+    {
+      "label": "Planck 2018 VI cosmological parameters",
+      "url": "https://doi.org/10.1051/0004-6361/201833910"
+    },
+    {
+      "label": "Planck parameter table 2.17, page 26; calibration source identified in the submitted note",
+      "url": "https://wiki.cosmos.esa.int/planck-legacy-archive/images/4/43/Baseline_params_table_2018_68pc_v2.pdf"
+    },
+    {
+      "label": "Chen, Huang and Wang (2019), Planck distance priors, Table I",
+      "url": "https://arxiv.org/abs/1808.05724"
+    },
+    {
+      "label": "Riess et al. (2022), SH0ES local-H0 comparison",
+      "url": "https://doi.org/10.3847/2041-8213/ac5c5b"
+    },
+    {
+      "label": "Required sibling 002: shared BAO and Union inputs, models and provenance",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/tree/58c5430b6f30ce79d6da67e4d75cb071a05080e5/docs/cosmology/002"
+    },
+    {
+      "label": "DES-Dovekie release identified for a future test; not analyzed in this package",
+      "url": "https://github.com/des-science/DES-SN5YR/tree/main/4_DISTANCES_COVMAT"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "PANTHEON_LICENSE.txt",
+      "kind": "report",
+      "sha256": "7df6a3a651e18b8a94e34bb47b99205013e9d3856f519506560d3233d52388ae"
+    },
+    {
+      "path": "README.md",
+      "kind": "report",
+      "sha256": "eaa4000fe38a6925fb505baec3f2d8619069a5d15ef2fc88d23d5b10ae8d61a6"
+    },
+    {
+      "path": "acoustic_anchor.py",
+      "kind": "code",
+      "sha256": "093b40de543dabba8f6c885c3da62887d78c4d9e66caa339cd1592675e1458a9"
+    },
+    {
+      "path": "compressed_cmb.py",
+      "kind": "code",
+      "sha256": "371c48cc2090982528af44f39d338961f7cb81ebd64754d82b87cbf971fbb2ea"
+    },
+    {
+      "path": "curvature_interval.py",
+      "kind": "code",
+      "sha256": "fb4c19fa3ba93bb138c498f8a16c38f7a83061b3bd507503101927971076fc90"
+    },
+    {
+      "path": "lcparam_DS17f.txt",
+      "kind": "data",
+      "sha256": "085daafcc4ae19ece72e69d69ac84fb0a4a1f52626ac4782e46571e6d679b000"
+    },
+    {
+      "path": "nonphantom_bound.py",
+      "kind": "code",
+      "sha256": "a8bf0f247b02f6191ed1307764d62d49a38cee481e5a7e5fdacfc80df084443e"
+    },
+    {
+      "path": "pantheon.mjs",
+      "kind": "code",
+      "sha256": "8694e3419d7f3f31563981caf8abd973b5f0de0e8448f8939707bac089fef7e1"
+    },
+    {
+      "path": "pantheon_results.json",
+      "kind": "result",
+      "sha256": "173d30e394e852be046a2ef3c07a384779af4e37ca4062f4f70439d4ae6258f3"
+    },
+    {
+      "path": "requirements.txt",
+      "kind": "environment",
+      "sha256": "6bd31e587c06276bf231cec25395b5d4a0b1e38c4d2b00813b2dd96aad14f17a"
+    },
+    {
+      "path": "stress.py",
+      "kind": "code",
+      "sha256": "c8ab4ec357e4056a1e853760ee39498a7b49ae6fe113b7a1791641e9dc03320a"
+    },
+    {
+      "path": "sys_DS17f.txt",
+      "kind": "data",
+      "sha256": "642391b0a56ee4f0c3275e85376fbdb880c1c289503520fd32b3920c19f4d7d9"
+    }
+  ],
+  "reproduce": [
+    "cd docs/cosmology/003",
+    "node pantheon.mjs",
+    "python -m pip install -r requirements.txt",
+    "OPENBLAS_NUM_THREADS=1 python nonphantom_bound.py",
+    "OPENBLAS_NUM_THREADS=1 python stress.py",
+    "OPENBLAS_NUM_THREADS=1 python curvature_interval.py",
+    "OPENBLAS_NUM_THREADS=1 python acoustic_anchor.py",
+    "OPENBLAS_NUM_THREADS=1 python compressed_cmb.py"
+  ]
+}

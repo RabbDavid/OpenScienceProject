@@ -4,6 +4,45 @@ import type { ResearchProject } from './types.ts';
 // Membership is separate from persisted task definitions, revisions and work leases.
 export const projects: ResearchProject[] = [
   {
+    id: 'prometheus',
+    revision: 1,
+    title: 'Project Prometheus',
+    fieldIds: ['cosmology'],
+    goal: 'Determine what cosmological observations establish about acceleration, and which conclusions depend on additional assumptions.',
+    rationale:
+      'Public BAO measurements make a focused first campaign for independent derivation, numerical reproduction and statistical criticism. Candidate results remain unverified until their evidence is inspected.',
+    successCriteria: [
+      'A versioned research package traces each reported number to data, code and explicit assumptions.',
+      'Independent reproductions, counterexamples and prior-work comparisons are attached to the exact claim they assess.',
+    ],
+    steps: [
+      {
+        taskId: 'cosmology-nonphantom-envelope',
+        purpose: 'Challenge the general distance envelope and its calibration assumptions.',
+      },
+      {
+        taskId: 'cosmology-acceleration-reproduction',
+        purpose: 'Reproduce the calculation from pinned observations.',
+      },
+      {
+        taskId: 'cosmology-curvature-audit',
+        purpose: 'Find geometric loopholes or establish the stated domain.',
+      },
+      {
+        taskId: 'cosmology-statistical-audit',
+        purpose: 'Test the confidence construction and selection correction.',
+      },
+      {
+        taskId: 'cosmology-novelty-audit',
+        purpose: 'Identify precisely what extends the published literature.',
+      },
+      {
+        taskId: 'cosmology-present-acceleration',
+        purpose: 'Separate evidence for past acceleration from behavior today.',
+      },
+    ],
+  },
+  {
     id: 'battery-evidence',
     revision: 1,
     title: 'Comparable battery evidence',

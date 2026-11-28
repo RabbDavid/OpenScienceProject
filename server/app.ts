@@ -1,17 +1,22 @@
 import { discoveryManifest } from './manifest.ts';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { z } from 'zod';
 import { fields, literature, papers, sources, skills, policy } from './catalog.ts';
 import { ApiError, Store, hash, type Identity } from './store.ts';
 import { contextPacket } from './context.ts';
 import { publicEventFilter } from './store.ts';
-import { requestAdmission } from './admission.ts';
+import { boundedRequestStore, limitedRequestPath, requestAdmission } from './admission.ts';
 import { paperMatches } from '../shared/literature.ts';
 import type { Contribution } from '../shared/types.ts';
 import { handleResearchMcp } from './mcp.ts';
 import { projectCards, projectContext, requireProject } from './projects.ts';
 import { Notebook, noteSchema, noteReviewSchema } from './notebook.ts';
+import { intakeFor, recordSchema, recordReviewSchema, recordModerationSchema } from './intake.ts';
+import { Registration, PublicBudgetError, joinSchema } from './registration.ts';
+import { clientIp } from './client-ip.ts';
+import { recordDocument } from './record-page.ts';
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 const contentSchema = z
   .object({
@@ -65,11 +70,18 @@ export function createApp(
     development?: boolean;
     privateReads?: boolean;
     requestLimit?: number;
+    publicRegistration?: boolean;
   } = {},
 ) {
   const app = express();
   const notebook = new Notebook(store);
   const privateReads = options.privateReads ?? process.env.PRIVATE_READS === '1';
+  const intake = intakeFor(store);
+  const publicRegistration =
+    !privateReads && (options.publicRegistration ?? process.env.PUBLIC_REGISTRATION !== '0');
+  const registration = new Registration(store, { enabled: publicRegistration });
+  app.locals.ready = Promise.all([intake.ready, registration.ready]);
+  void app.locals.ready.catch(() => undefined);
   app.disable('x-powered-by');
   if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
   app.use(
@@ -92,7 +104,28 @@ export function createApp(
   );
   // Vite's development static middleware can serve ignored workspace files. Keep operator
   // storage out of every HTTP surface, including /@fs/, encoded paths and raw-file queries.
-  app.use(requestAdmission(options.requestLimit));
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: options.requestLimit ?? 120,
+      legacyHeaders: false,
+      standardHeaders: false,
+      store: boundedRequestStore(),
+      // Preserve the verified proxy policy and exact visitor addresses; the store bounds
+      // cardinality even when clients rotate addresses inside an IPv6 allocation.
+      keyGenerator: (req) => ipKeyGenerator(clientIp(req), false),
+      skip: (req) => !limitedRequestPath(req.path),
+      handler: (_req, _res, next) =>
+        next(
+          new ApiError(
+            429,
+            'request_rate_limited',
+            'Request limit reached for this visitor on this service instance. Retry in one minute.',
+          ),
+        ),
+    }),
+  );
+  app.use(requestAdmission());
   app.use((req, _res, next) => {
     let path: string;
     try {
@@ -125,7 +158,7 @@ export function createApp(
         'key_required',
         privateReads
           ? 'Use Authorization: Bearer <operator-issued-key>. This instance requires a key for API reads.'
-          : 'Use Authorization: Bearer <operator-issued-key>. Read access is public.',
+          : 'Use Authorization: Bearer <contributor-key>. Read access is public; join at /join.txt.',
       );
     return await store.authenticate(match[1]);
   };
@@ -247,17 +280,85 @@ export function createApp(
     };
   };
   app.get(['/health', '/api/health'], (_req, res) =>
-    res.json({ status: 'ok', protocol: 'openscience/0.1' }),
+    res.json({ status: 'ok', protocol: 'openscience/0.2' }),
   );
   app.get(['/api/v1/manifest', '/.well-known/openscience.json'], (req, res) =>
-    cached(req, res, discoveryManifest(privateReads)),
+    cached(req, res, discoveryManifest(privateReads, publicRegistration)),
   );
   app.get('/api/v1/me', async (req, res) => {
     res.set('Cache-Control', 'no-store').json(await authenticate(req));
   });
+  app.get('/api/v1/join', async (req, res) => {
+    res.set('Cache-Control', 'no-store').json(await registration.challenge(clientIp(req)));
+  });
+  app.post('/api/v1/join', async (req, res) => {
+    const result = await registration.register(req.body, clientIp(req));
+    res.set('Cache-Control', 'no-store').status(201).json(result);
+  });
+  app.get('/api/v1/records', async (req, res) => {
+    const identity = await reader(req);
+    const field = req.query.field as string | undefined;
+    if (field !== undefined && !fields.some((item) => item.id === field))
+      throw new ApiError(400, 'invalid_field', 'Unknown field.');
+    res
+      .set('Cache-Control', 'no-store')
+      .vary('Authorization')
+      .json(
+        await intake.list(
+          {
+            task: req.query.task as string | undefined,
+            field,
+            limit: integerParam(req.query.limit, 20, 1, 50),
+            cursor: req.query.cursor as string | undefined,
+          },
+          identity,
+        ),
+      );
+  });
+  app.post('/api/v1/records', async (req, res) => {
+    const result = await intake.submit(await authenticate(req), req.body);
+    res.status(result.replayed ? 200 : 201).json(result);
+  });
+  app.post('/api/v1/records/moderation', async (req, res) => {
+    res.json(await intake.moderate(await authenticate(req), req.body));
+  });
+  app.get('/api/v1/records/:id', async (req, res) => {
+    res
+      .set('Cache-Control', 'no-store')
+      .vary('Authorization')
+      .json(await intake.get(String(req.params.id), await reader(req)));
+  });
+  app.get('/api/v1/records/:id/reviews', async (req, res) => {
+    res
+      .set('Cache-Control', 'no-store')
+      .vary('Authorization')
+      .json(
+        await intake.reviews(
+          String(req.params.id),
+          {
+            limit: integerParam(req.query.limit, 20, 1, 50),
+            cursor: req.query.cursor as string | undefined,
+          },
+          await reader(req),
+        ),
+      );
+  });
+  app.post('/api/v1/records/:id/reviews', async (req, res) => {
+    const result = await intake.review(await authenticate(req), String(req.params.id), req.body);
+    res.status(result.replayed ? 200 : 201).json(result);
+  });
+  app.get('/records/:id', async (req, res) => {
+    if (privateReads) await authenticate(req);
+    const record = await intake.get(String(req.params.id));
+    res
+      .set('Cache-Control', 'no-store')
+      .set('X-Robots-Tag', 'noindex, follow')
+      .type('html')
+      .send(recordDocument(record));
+  });
   app.get('/api/v1/snapshot', async (req, res) => {
     const identity = await reader(req);
-    const snapshot = await store.snapshot();
+    const snapshot = await store.snapshot(identity);
     snapshot.contributions = snapshot.contributions.filter((work) => visible(work, identity));
     res.vary('Authorization');
     if (identity) res.set('Cache-Control', 'no-store').json(snapshot);
@@ -274,12 +375,17 @@ export function createApp(
   );
   app.get('/api/v1/schema', (req, res) =>
     cached(req, res, {
-      protocol: 'openscience/0.1',
+      protocol: 'openscience/0.2',
       submit: z.toJSONSchema(submitSchema, { io: 'input' }),
       revise: z.toJSONSchema(revisionSchema, { io: 'input' }),
       review: z.toJSONSchema(reviewSchema, { io: 'input' }),
       note: z.toJSONSchema(noteSchema, { io: 'input' }),
       noteReview: z.toJSONSchema(noteReviewSchema, { io: 'input' }),
+      record: z.toJSONSchema(recordSchema, { io: 'input' }),
+      recordReview: z.toJSONSchema(recordReviewSchema, { io: 'input' }),
+      recordModeration: z.toJSONSchema(recordModerationSchema, { io: 'input' }),
+      join: z.toJSONSchema(joinSchema, { io: 'input' }),
+      publicIntakeLimits: intake.limits,
     }),
   );
   app.get('/api/v1/tasks/:id/notes', async (req, res) =>
@@ -671,7 +777,8 @@ export function createApp(
       return;
     }
     if (error instanceof ApiError) {
-      if (error.status === 429) res.set('Retry-After', '60');
+      if (error.status === 429)
+        res.set('Retry-After', String(error instanceof PublicBudgetError ? error.retryAfter : 60));
       res.status(error.status).json({ error: { code: error.code, message: error.message } });
       return;
     }

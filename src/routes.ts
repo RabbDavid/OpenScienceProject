@@ -1,4 +1,6 @@
 export type View =
+  | 'research'
+  | 'join'
   | 'overview'
   | 'projects'
   | 'journey'
@@ -14,6 +16,7 @@ export interface Route {
   field: string;
   task: string;
   project?: string;
+  record?: string;
 }
 
 /** Preserve shared links from before the materials field was renamed. */
@@ -25,6 +28,8 @@ export function parseRoute(hash: string): Route {
   return {
     view: [
       'overview',
+      'research',
+      'join',
       'projects',
       'journey',
       'frontier',
@@ -39,13 +44,15 @@ export function parseRoute(hash: string): Route {
     field: field === 'reproducibility' ? 'materials' : field,
     task: params.get('task') ?? '',
     project: params.get('project') ?? '',
+    record: params.get('record') ?? '',
   };
 }
 
-export function routeHash({ view, field, task, project }: Route): string {
+export function routeHash({ view, field, task, project, record }: Route): string {
   const params = new URLSearchParams();
   if (field !== 'all') params.set('field', field === 'reproducibility' ? 'materials' : field);
   if (task) params.set('task', task);
   if (project) params.set('project', project);
+  if (record) params.set('record', record);
   return `#${view}${params.size ? `?${params}` : ''}`;
 }

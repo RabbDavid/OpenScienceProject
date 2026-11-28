@@ -61,6 +61,9 @@ export function Projects({
                   <FieldChip field={field} />
                   <h2>{item.title}</h2>
                   <p>{item.goal}</p>
+                  {item.id === 'prometheus' && (
+                    <p>Four candidate investigations available for independent assessment.</p>
+                  )}
                   <div className="project-question-links">
                     {tasks.map((task) => (
                       <span key={task.id}>
@@ -130,6 +133,17 @@ export function Projects({
         <h1>{project.title}</h1>
         <p className="project-goal">{project.goal}</p>
         <p className="project-rationale">{project.rationale}</p>
+        {project.id === 'prometheus' && (
+          <>
+            <p className="project-rationale">
+              Four AI-assisted candidate investigations are available with research notes, code, and
+              stated limitations. They are awaiting independent assessment.
+            </p>
+            <a className="btn btn-primary" href="/research/">
+              Read candidate investigations <ArrowRight size={15} />
+            </a>
+          </>
+        )}
       </header>
       <div className="project-layout">
         <section className="project-path">

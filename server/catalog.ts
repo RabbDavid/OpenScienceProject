@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import type { Field, Literature, Source, Task } from '../shared/types.ts';
+import { cosmologyField, cosmologySources, cosmologyTasks } from './cosmology.ts';
 
 export const fields: Field[] = [
+  cosmologyField,
   {
     id: 'batteries',
     name: 'Battery longevity',
@@ -54,6 +56,7 @@ export const fields: Field[] = [
 
 // Source catalog only: these are external works, never platform-generated discoveries.
 export const sources: Source[] = [
+  ...cosmologySources,
   {
     id: 'battery-archive',
     fieldId: 'batteries',
@@ -205,6 +208,7 @@ export const sources: Source[] = [
 
 type SeedTask = Omit<Task, 'status' | 'revision'>;
 export const tasks: SeedTask[] = [
+  ...cosmologyTasks,
   {
     id: 'battery-metadata-map',
     fieldId: 'batteries',
@@ -386,6 +390,7 @@ export const tasks: SeedTask[] = [
 
 /** Explicit catalogue addition applied to existing instances by schema migration 3. */
 export const migration3TaskIds = ['mechinterp-feature-evidence', 'mechinterp-ioi-reproduction'];
+export const migration6TaskIds = cosmologyTasks.map((task) => task.id);
 
 export const policy = [
   'Work only on the approved task and its computational, public-data scope. Stop and request curator review if its purpose or risk changes.',
@@ -439,4 +444,30 @@ export const skills = [
 export const literature: Literature = JSON.parse(
   readFileSync(new URL('./literature.json', import.meta.url), 'utf8'),
 );
-export const papers = literature.papers;
+export const papers = [...literature.papers];
+for (const source of cosmologySources.filter((source) => source.kind === 'paper')) {
+  if (papers.some((paper) => paper.url === source.url)) continue;
+  const arxiv = new URL(source.url).hostname === 'arxiv.org';
+  papers.push({
+    id: `primary-${source.id}`,
+    fieldId: 'cosmology',
+    title: source.title,
+    authors: source.authors,
+    year: source.year,
+    venue: arxiv ? 'arXiv' : 'Monthly Notices of the Royal Astronomical Society',
+    doi: source.id === 'sutherland-speed-trap' ? '10.1111/j.1365-2966.2011.20176.x' : null,
+    url: source.url,
+    openAccess: arxiv,
+    citedBy: null,
+    metadataSource: source.url,
+    referenceSource: 'Bibliography edges have not been collected.',
+    seed: true,
+    references: [],
+  });
+}
+literature.fieldCollectedAt = { ...literature.fieldCollectedAt, cosmology: '2026-11-28' };
+literature.fieldSources = {
+  ...literature.fieldSources,
+  cosmology:
+    'Primary arXiv and publisher metadata; citation counts and bibliography edges not collected.',
+};

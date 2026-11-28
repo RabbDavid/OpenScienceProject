@@ -1,0 +1,154 @@
+{
+  "id": "prometheus-002",
+  "title": "PROMETHEUS 002: Present cosmic acceleration is not identifiable from compressed distance nodes",
+  "summary": "The submitted investigation constructs a compensated perturbation that changes the present deceleration parameter while preserving H0 and all compressed distance and radial observables above a chosen cutoff. It also compares a positive-density nonphantom cessation family with LCDM, wCDM and CPL using DESI DR2 and the overlapping Union3/Union3.1 supernova releases. Improved fits in the selected transition family do not determine whether acceleration has ended: continuing-acceleration fits remain competitive. Code, transcribed likelihood matrices and selected run records are included; independent review and raw-survey checks remain open.",
+  "status": "candidate",
+  "authors": [
+    "Dávid Rabb / Project PROMETHEUS (AI-assisted research)"
+  ],
+  "assumptions": [
+    "For the exact distance-null construction: a positive smooth expanding FLRW background, fixed curvature and comoving BAO ruler, and distance duality when translating transverse distances to supernova luminosity distances.",
+    "The exact observational degeneracy applies to the listed compressed distance/radial nodes above the perturbation cutoff. It does not imply identical uncompressed survey likelihoods or permit arbitrary sub-node features without reconsidering the compression.",
+    "Dynamical model fits assume spatially flat general relativity, conserved dust plus a separately conserved positive-density effective dark-energy fluid, and negligible radiation across the fitted redshifts.",
+    "Fits use 13 Gaussian DESI distance observables and 22 Gaussian supernova spline nodes with the supplied covariance/precision, assume BAO and SN likelihoods are independent, and analytically profile one common SN magnitude offset.",
+    "No external H0, sound-horizon, CMB, growth or lensing prior enters these fits. H_* and m parameterize an extrapolated high-redshift background and are not automatically the physical H0 and present matter fraction.",
+    "Union3 and Union3.1 overlap. Their comparison probes calibration sensitivity rather than independent confirmation; the packed matrices are 10-significant-digit transcriptions of the cited FITS releases."
+  ],
+  "claims": [
+    {
+      "id": "compensated-distance-null",
+      "statement": "The note gives an explicit compact polynomial perturbation to inverse expansion speed whose value vanishes at z=0, whose integral vanishes above its cutoff, and whose derivative changes q(0). For sufficiently small cutoff it preserves positive expansion speed, H0, and every compressed distance/radial measurement above the cutoff while changing the sign of present acceleration."
+    },
+    {
+      "id": "null-mode-numerical-example",
+      "statement": "For a DESI-only LCDM baseline with q0=-0.553807, the reported example sets q0=+0.1 and z_cut=0.05 while changing the largest BAO observable by 3.55e-15. The associated sampled unbinned SN magnitude shift reaches 0.002831 mag. A z_cut=0.049 example has Union3.1 joint whitened residual changes at most 1.71e-13."
+    },
+    {
+      "id": "cessation-family-fits",
+      "statement": "The submitted fixed-amplitude d=2/3 nonphantom transition, with w(0)=-1/3, improves chi-square relative to flat LCDM by 8.932 for DESI+Union3 and 6.097 for DESI+Union3.1. The latter fit has q0=+0.160849, transition cutoff z_cut=0.234856 and a recent acceleration-to-deceleration crossing near z=0.028107."
+    },
+    {
+      "id": "sign-not-discriminated",
+      "statement": "For DESI+Union3.1, the fixed cessation fit has chi-square 34.52808; a free-amplitude transition gives 34.40373 with q0=-0.01542, and CPL gives 34.34161 with q0=-0.29198. The note therefore does not infer a positive present deceleration parameter from these likelihood comparisons."
+    },
+    {
+      "id": "nonphantom-compensation-distinction",
+      "statement": "The exact null-mode example includes an effective phantom excursion. The note explains that at fixed present matter density and H0 in flat GR, an everywhere nonphantom separately conserved component cannot generally reproduce a nontrivial compensated departure from the same LCDM baseline. The separately fitted nonphantom transition is a different construction."
+    },
+    {
+      "id": "pilot-bootstrap",
+      "statement": "The run record reports 100 fitted-null simulations for each of the two Union versions, with 0/100 and 1/100 exceeding the observed free-transition improvement. The plus-one estimates 0.00990 and 0.01980 are coarse exploratory pilot results for the selected family, not calibrated evidence that acceleration has ended."
+    },
+    {
+      "id": "conditional-h0-prediction",
+      "statement": "If r_d=147 Mpc is imposed after fitting, the Union3.1 fixed-transition example gives H0=66.246 km/s/Mpc versus LCDM 68.832, with cessation approximately 0.403 Gyr ago. These are calibration-conditional predictions, not an independent H0 or age measurement."
+    }
+  ],
+  "limitations": [
+    "Exploratory AI-assisted candidate research, not peer-reviewed. No independent scientific verification is claimed by this publication manifest.",
+    "The exact degeneracy concerns compressed nodes. The supernova node likelihood already assumes interpolation and includes information from individual low-redshift objects; rapid sub-node histories require a new fit to the underlying data.",
+    "Neither the null construction nor a better fit within the chosen transition family establishes that cosmic acceleration has ended. The frozen finite-duration transition subsequently fits original Pantheon substantially worse than the frozen LCDM comparison in investigation 003.",
+    "The 1000-replicate bootstrap attempt timed out. Only the stated 100-replicate pilot results are reported; they do not correct for selecting the model family, dataset or research question.",
+    "The physical transition is an effective-fluid ansatz. No stable microscopic realization, perturbation theory, trigger for leaving an exactly static scalar-field plateau, or growth/lensing analysis is supplied.",
+    "Original DESI mean/covariance text products and Union FITS files are not bundled. DESI values are embedded in research.py; Union inputs are the two packed transcriptions. The upstream retrieval/transcription procedure is not included as an executable script.",
+    "RUN_RECORDS.md contains selected terminal outputs. Not every ancillary value has a dedicated archived result file or standalone regeneration command; the frozen old-Union3-shape transfer calculation appears in the notes but is not exposed as a command in the provided scripts.",
+    "The NumPy/SciPy requirements specify minimum versions rather than a locked environment. Independent reproduction should record actual Python, NumPy and SciPy versions.",
+    "Union release versions and later supernova compilations overlap; their likelihood improvements cannot be multiplied as independent evidence. Comprehensive novelty review and source-data comparison remain outstanding."
+  ],
+  "sources": [
+    {
+      "label": "Submitted PROMETHEUS 002 research note — immutable source revision 58c5430",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/blob/58c5430b6f30ce79d6da67e4d75cb071a05080e5/docs/cosmology/002/README.md"
+    },
+    {
+      "label": "DESI DR2 Results II",
+      "url": "https://arxiv.org/abs/2503.14738"
+    },
+    {
+      "label": "DESI compressed likelihood: desi_gaussian_bao_ALL_GCcomb_mean.txt and desi_gaussian_bao_ALL_GCcomb_cov.txt",
+      "url": "https://github.com/CobayaSampler/bao_data/tree/master/desi_bao_dr2"
+    },
+    {
+      "label": "Rubin et al., Union through UNITY",
+      "url": "https://arxiv.org/abs/2311.12098"
+    },
+    {
+      "label": "Union3 source FITS; author records blob 844074869f512b7edbb4038c7296927698f6cd69",
+      "url": "https://github.com/rubind/union3_release/blob/main/mu_mat_union3_cosmo%3D2_mu.fits"
+    },
+    {
+      "label": "Rubin, Hoyt, Aldering and Perlmutter, Banana Split; Union3.1 recalibration",
+      "url": "https://arxiv.org/abs/2601.19854"
+    },
+    {
+      "label": "Union3.1/UNITY1.8 binned release; author records source blob ef20b01ff835857f88de4ef77e39320bdf874169",
+      "url": "https://github.com/rubind/union3/tree/main/data_release/union31_unity18_binned_mu"
+    },
+    {
+      "label": "Hoyt et al., Union3.1 host-galaxy property reanalysis",
+      "url": "https://arxiv.org/abs/2601.19424"
+    },
+    {
+      "label": "Follow-up 003: failed frozen Pantheon transfer and early-universe checks",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/blob/58c5430b6f30ce79d6da67e4d75cb071a05080e5/docs/cosmology/003/README.md"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "README.md",
+      "kind": "report",
+      "sha256": "cd1ac875cc629c8640871c1d78263936ad86fe75d5577ab6328440878c054fc2"
+    },
+    {
+      "path": "RUN_RECORDS.md",
+      "kind": "result",
+      "sha256": "2c5236c4e5a92de1d265ab0d3537853a46cdccc666893387fb6add1d51b29bee"
+    },
+    {
+      "path": "alternatives.py",
+      "kind": "code",
+      "sha256": "cfccfe59feeb923c0c66e8be06c00cd63edd75fc6fe8cd1d332e3dfd5dcbac4e"
+    },
+    {
+      "path": "profile.py",
+      "kind": "code",
+      "sha256": "8acec45f23469e89f6f4b9656b11004ecb7bded30f654970f1e86d00a3bf961d"
+    },
+    {
+      "path": "requirements.txt",
+      "kind": "environment",
+      "sha256": "6bd31e587c06276bf231cec25395b5d4a0b1e38c4d2b00813b2dd96aad14f17a"
+    },
+    {
+      "path": "research.py",
+      "kind": "code",
+      "sha256": "7eb24fcc525a230dc8df25b66f9d9b9e2a156b2ed1d9ff384ec9b82869632d54"
+    },
+    {
+      "path": "union31_matrix.txt",
+      "kind": "data",
+      "sha256": "16dff54cab005bc1afdd274cf63206281ba14c2d6993bb8ec816be364d425c96"
+    },
+    {
+      "path": "union3_matrix.txt",
+      "kind": "data",
+      "sha256": "35753ac6f2ace8284148c32afe7c055aae089cf9d7ce184785cd61c1cf94e99d"
+    },
+    {
+      "path": "union_test.py",
+      "kind": "code",
+      "sha256": "5528b1274d81127e451e87feefad18a7aa8d90b45e4a04c77074087c5039eb8d"
+    }
+  ],
+  "reproduce": [
+    "cd docs/cosmology/002",
+    "python -m pip install -r requirements.txt",
+    "OPENBLAS_NUM_THREADS=1 python research.py",
+    "OPENBLAS_NUM_THREADS=1 python union_test.py",
+    "OPENBLAS_NUM_THREADS=1 python profile.py --bootstrap 100",
+    "OPENBLAS_NUM_THREADS=1 python alternatives.py",
+    "UNION_VERSION=31 OPENBLAS_NUM_THREADS=1 python union_test.py",
+    "UNION_VERSION=31 OPENBLAS_NUM_THREADS=1 python profile.py --bootstrap 100",
+    "UNION_VERSION=31 OPENBLAS_NUM_THREADS=1 python alternatives.py"
+  ]
+}

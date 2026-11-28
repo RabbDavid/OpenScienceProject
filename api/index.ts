@@ -10,11 +10,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       const store = createConfiguredStore();
       try {
         await store.ready;
+        const app = createApp(store);
+        await app.locals.ready;
+        return app;
       } catch (error) {
         store.db.close();
         throw error;
       }
-      return createApp(store);
     })();
     const app = await application;
     app(req, res);

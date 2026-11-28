@@ -511,12 +511,23 @@ textarea::placeholder {
 }
 .crumbs {
   display: flex;
+  flex: 1 1 0;
   align-items: center;
   gap: 8px;
   min-width: 0;
   color: var(--text-3);
   font-size: 13px;
   white-space: nowrap;
+  overflow: hidden;
+}
+.crumbs > a,
+.crumbs > svg {
+  flex: none;
+}
+.crumbs > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .crumbs a:hover {
   color: var(--text);
@@ -527,6 +538,7 @@ textarea::placeholder {
 }
 .topbar-end {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 10px;
   margin-left: auto;
@@ -556,6 +568,12 @@ textarea::placeholder {
 }
 .connect-btn.is-connected {
   max-width: 200px;
+  min-width: 0;
+}
+.connect-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .menu-btn {
   display: none;
@@ -3236,6 +3254,16 @@ textarea::placeholder {
 /* ---------- Responsive ---------- */
 
 @media (max-width: 1100px) {
+  .search-btn {
+    justify-content: center;
+    min-width: 0;
+    width: 34px;
+    padding: 0;
+  }
+  .search-btn span,
+  .search-btn kbd {
+    display: none;
+  }
   .skills {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -3283,16 +3311,6 @@ textarea::placeholder {
     display: inline-grid;
   }
   .connect-btn {
-    display: none;
-  }
-  .search-btn {
-    justify-content: center;
-    min-width: 0;
-    width: 34px;
-    padding: 0;
-  }
-  .search-btn span,
-  .search-btn kbd {
     display: none;
   }
 }

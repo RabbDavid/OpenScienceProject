@@ -97,9 +97,9 @@ test('public discovery is compact and does not invent activity', async () => {
   const f = await fixture();
   const manifest = await f.call('/manifest');
   assert.equal(manifest.response.status, 200);
-  assert.equal(manifest.data.protocol, 'openscience/0.1');
+  assert.equal(manifest.data.protocol, 'openscience/0.2');
   const result = await f.call('/tasks?status=open&limit=2');
-  assert.equal(result.data.total, 8);
+  assert.equal(result.data.total, 14);
   assert.equal(result.data.items.length, 2);
   assert.equal(result.data.nextOffset, 2);
   assert.ok(!('description' in result.data.items[0]));
@@ -641,17 +641,17 @@ test('projects organize live tasks without rewriting definitions and preserve JS
   const before = await f.store.tasks();
   const list = await f.call('/projects');
   assert.equal(list.response.status, 200);
-  assert.equal(list.data.total, 4);
+  assert.equal(list.data.total, 5);
   for (const card of list.data.items) {
     const context = await f.call(`/projects/${card.id}?max_bytes=4096`);
     assert.equal(context.response.status, 200);
     assert.equal(Buffer.byteLength(JSON.stringify(context.data)), context.data.budget.actualBytes);
     assert.ok(context.data.budget.actualBytes <= 4096);
     assert.equal(context.data.recordKind, 'curated_research_direction');
-    assert.equal(context.data.questions.length, 2);
+    assert.equal(context.data.questions.length, card.id === 'prometheus' ? 6 : 2);
     assert.ok(context.data.scope.length && context.data.successCriteria.length);
     assert.equal(context.data.steps, undefined, 'Do not duplicate the question-purpose list');
-    const tasks = await f.call(`/tasks?project=${card.id}&status=open&limit=5`);
+    const tasks = await f.call(`/tasks?project=${card.id}&status=open&limit=10`);
     assert.deepEqual(
       tasks.data.items.map((task: { id: string }) => task.id).sort(),
       context.data.questions.map((task: { id: string }) => task.id).sort(),

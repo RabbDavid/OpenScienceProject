@@ -10,6 +10,7 @@ const production = process.argv.includes('--production');
 const store = createConfiguredStore();
 await store.ready;
 const app = createApp(store, { development: !production });
+await app.locals.ready;
 // Browser readers may reject text/markdown. Both entry points carry the same maintained text.
 app.get(['/agent.md', '/agent.txt'], (_req, res) =>
   res.type('text/plain').sendFile(resolve('public/agent.md')),
@@ -30,8 +31,13 @@ if (production) {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'spa' });
   app.use(vite.middlewares);
 }
-const port = Number(process.env.PORT ?? 4310);
-const host = process.env.HOST ?? '127.0.0.1';
+const argument = (name: string) => {
+  const index = process.argv.indexOf(name);
+  return index < 0 ? undefined : process.argv[index + 1];
+};
+const port = Number(argument('--port') ?? process.env.PORT ?? 4310);
+const host = argument('--host') ?? process.env.HOST ?? '127.0.0.1';
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid HTTP port.');
 const server = app.listen(port, host, () =>
   console.log(
     `OpenScience Commons → http://${host}:${port} (${production ? 'production' : 'development'})`,

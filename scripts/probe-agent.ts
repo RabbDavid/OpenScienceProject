@@ -37,9 +37,9 @@ try {
     'Agent entry is not the expected Markdown document.',
   );
   const manifest = await json<{ protocol: string }>('/api/v1/manifest');
-  assert.equal(manifest.data.protocol, 'openscience/0.1');
+  assert.equal(manifest.data.protocol, 'openscience/0.2');
   const fields = await json<Field[]>('/api/v1/fields');
-  for (const id of ['batteries', 'solar', 'materials', 'mechinterp'])
+  for (const id of ['cosmology', 'batteries', 'solar', 'materials', 'mechinterp'])
     assert.ok(
       fields.data.some((field) => field.id === id),
       'Missing open field: ' + id,

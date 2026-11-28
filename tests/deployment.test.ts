@@ -75,9 +75,11 @@ test('emitted JavaScript API starts without a TypeScript loader and serves neste
         const response = await fetch(base + '/api/v1/snapshot');
         assert.equal(response.status, 200);
         const data = await response.json();
-        assert.equal(data.fields.length, 4);
-        assert.equal(data.tasks.length, 8);
-        assert.equal(data.papers.filter(paper => paper.fieldId !== 'mechinterp').length, 128);
+        assert.equal(data.fields.length, 5);
+        assert.equal(data.tasks.length, 14);
+        assert.equal(data.papers.filter(paper => !['mechinterp', 'cosmology'].includes(paper.fieldId)).length, 128);
+        assert.equal(data.papers.filter(paper => paper.fieldId === 'cosmology').length, 3);
+        assert.equal(data.tasks.filter(task => task.fieldId === 'cosmology').length, 6);
         assert.ok(data.papers.some(paper => paper.fieldId === 'mechinterp'));
         assert.equal(data.contributions.length, 0);
         const filtered = await fetch(base + '/api/v1/tasks?field=batteries');
@@ -100,7 +102,7 @@ test('emitted JavaScript API starts without a TypeScript loader and serves neste
           body: JSON.stringify({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'get_research_overview',arguments:{}}})
         });
         assert.equal(tool.status,200);
-        assert.equal(JSON.parse((await tool.json()).result.content[0].text).fields.length,4);
+        assert.equal(JSON.parse((await tool.json()).result.content[0].text).fields.length,5);
         const unique = await fetch(base + '/api/v1/snapshot?nonce=unique');
         assert.equal(unique.status, 400);
         assert.equal((await unique.json()).error.code, 'invalid_query');

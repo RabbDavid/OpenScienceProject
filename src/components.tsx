@@ -7,6 +7,7 @@ import {
   Sun,
   FlaskConical,
   BrainCircuit,
+  Orbit,
   ArrowUpRight,
 } from 'lucide-react';
 import type { Contribution, Field, Source, Task } from '../shared/types.ts';
@@ -17,6 +18,8 @@ export const fieldIcon = (field: Field, size = 18) =>
     <BatteryMedium size={size} />
   ) : field.icon === 'sun' ? (
     <Sun size={size} />
+  ) : field.icon === 'orbit' ? (
+    <Orbit size={size} />
   ) : field.icon === 'brain' ? (
     <BrainCircuit size={size} />
   ) : (

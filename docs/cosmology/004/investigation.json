@@ -1,0 +1,204 @@
+{
+  "id": "prometheus-004",
+  "title": "PROMETHEUS 004: Finite-redshift distance-ladder and reconstruction-free calibration bounds",
+  "summary": "The submitted investigation extends the nonphantom DESI distance envelope to a finite-redshift distance condition, without identifying a local distance-ladder estimate with the mathematical value of H(0). A separate geometric calculation bounds a combined supernova-magnitude, BAO-ruler and distance-duality calibration using flat expanding FLRW distances and restrictions on how H varies between BAO nodes. The package preserves failed coarse tests, calibration sensitivities, executable code, selected run records and structured results. Its reported p-values are conditional and exploratory, with no correction for the full research process or claim of a detected physical mechanism.",
+  "status": "candidate",
+  "authors": [
+    "Dávid Rabb / Project PROMETHEUS (AI-assisted research)"
+  ],
+  "assumptions": [
+    "The finite-distance envelope assumes flat GR, positive H over the domain, conserved matter above a stated physical-density lower bound, standard radiation and positive separately conserved nonphantom dark energy. These make K(z)=H(z)^2-100^2 m[(1+z)^3-1] nondecreasing.",
+    "The local finite-distance condition applies at 0<z<=0.295, preceding all DESI BAO nodes. The comparator scale h has units km/s/Mpc but need not equal the actual present Hubble rate.",
+    "The finite-ladder numerical test uses original 40-bin Pantheon data with statistical plus full systematic covariance, the matched effective calibration M_B=-19.2478+/-0.0294 mag, and DESI DR2 Gaussian compressed distances with their supplied covariance.",
+    "The early-calibrated finite-envelope bounds inherit the Planck-derived physical-matter-density and ruler values and their Gaussian marginal uncertainties. Joint Gaussian errors are assumed when bounding contrasts with arbitrary cross-correlations.",
+    "The separate geometric test assumes flat expanding FLRW geometry and a constant comoving ruler. Its primary chord bound assumes nondecreasing H(z); the extension instead bounds how much H may decline within each adjacent BAO interval. It does not require GR or a nonphantom component.",
+    "The primary geometric score uses eight Pantheon bins at z>=0.510 with nonnegative inverse-diagonal-variance weights and full selected supernova covariance. Redshifts are treated as compressed effective node values.",
+    "The fixed-band chord construction uses a stated reference only to design finite intervals, with beta=0.005 allocated to an observable interval-containment witness. If the witness fails, no rejection or finite bound is justified. The archived results report that it passes.",
+    "The combined calibration is A=M_B+5 log10(r_d/Mpc)+5 log10(eta), where eta=D_L/[(1+z)D_M]. The constraint bounds constant A, or its minimum across included bins when eta varies.",
+    "The supplementary DES Y6 footprint-excised angular BAO point is treated as Gaussian and independent of DESI, as specified by the cited source. It enters only the finite-envelope sensitivity."
+  ],
+  "claims": [
+    {
+      "id": "finite-distance-comparison",
+      "statement": "The submitted note derives a candidate comparison theorem: if a flat comoving distance at any 0<z_l<=0.295 does not exceed the constant-density comparator with scale h, then nondecreasing K implies that every later radial, transverse and isotropic BAO distance is bounded above by that comparator. The condition uses a finite distance rather than assuming a distance-ladder estimate measures H(0)."
+    },
+    {
+      "id": "finite-ladder-conditional-test",
+      "statement": "For 14 original-Pantheon bins in 0.023<=z<=0.15, the note reports a weighted equivalent comparator scale of 73.36115 km/s/Mpc. With the matching effective magnitude calibration and uncertain conventional early calibration, the conservative incompatibility p-value upper bound is 0.039578; it is 0.007315 with fixed early calibration and 0.102171 after doubling the early marginal uncertainties. The equivalent scale is not an independent measurement of H(0)."
+    },
+    {
+      "id": "finite-density-depletion",
+      "statement": "Under the stated finite-distance extension in flat GR, the reported simultaneous 95% lower bound on a decrease of effective dark-energy physical density between two epochs is 0.0168647 at fixed early calibration, or 0.00270064 with conservative early-calibration uncertainty. These are drops in omega_DE, not fractional changes relative to the density today or evidence for microscopic phantom particles."
+    },
+    {
+      "id": "combined-geometric-calibration",
+      "statement": "The eight-bin geometric analysis reports a one-sided nominal 95% upper bound A<=-8.49110114 under nondecreasing H, allowing arbitrary joint Gaussian BAO/SN cross-correlations. Central magnitude and ruler calibrations imply A=-8.40988426 when eta=1. The corresponding uncertain-calibration consistency test reports p<=0.0233821; no expansion history is reconstructed."
+    },
+    {
+      "id": "conditional-calibration-slices",
+      "statement": "At central values of the other two calibration factors, the reported A bound corresponds to eta<=0.963289 in at least one included bin, r_d<=141.69019 Mpc, or M_B<=-19.329017 mag. These are alternative conditional slices of one degenerate constraint, not three independent detections or an identification of which calibration is responsible."
+    },
+    {
+      "id": "bounded-h-decline",
+      "statement": "The generalized chord permits H(v)>=H(u)/k for all ordered points within each adjacent BAO interval. At k=1.3, allowing a 23.08% decline toward higher redshift, the archived worst-correlation p bound is 0.0435549; at k=1.5 it is 0.0596805. These are exploratory sensitivity points, not family-wise evidence for a real decline."
+    },
+    {
+      "id": "preserved-inconclusive-tests",
+      "statement": "The archived coordinatewise Bonferroni geometric approach rejects none of its five reported tests. When restrictions on the decline of H are removed, the generalized chord limit gives p approximately 0.62752 and is also inconclusive. These failed approaches are preserved with code and results."
+    },
+    {
+      "id": "des-y6-sensitivity",
+      "statement": "Adding the cited DES Y6 measurement D_M(0.851)/r_d=19.74+/-0.60 to the finite envelope changes the reported fixed-calibration 95% ceiling from 69.38976 to 69.41510 km/s/Mpc, and the conservative calibration-uncertain ceiling from 70.39621 to 70.41908. The added point neither drives nor materially strengthens the result."
+    },
+    {
+      "id": "author-reported-numerical-checks",
+      "statement": "The author records 500 synthetic monotone-K histories satisfying the finite-distance envelope and 2,000 discrete bounded-ratio histories satisfying the generalized chord. Score-level Gaussian simulations with 200,000 draws give worst-standard-deviation rejection rates 0.00163, 0.018505 and 0.045205 for correlations 0, 0.5 and 1 at nominal 0.045. These are author-run implementation checks, not independent survey replications."
+    }
+  ],
+  "limitations": [
+    "Exploratory AI-assisted candidate research awaiting independent scientific review. Publication checks establish artifact integrity and metadata consistency, not correctness, novelty or successful independent reproduction.",
+    "Redshift windows, weighting choices and model extensions were explored. Nominal p-values do not correct for the complete research process; the author notes that a naive Bonferroni correction across ten reported chord variants would remove 95% rejection.",
+    "The effective M_B prior is derived for original Pantheon, not an independent raw-calibrator dataset. The finite-distance significance is sensitive to that calibration and to model-dependent early calibration; doubling the early errors makes the reported primary p bound exceed 0.10.",
+    "The absolute-magnitude/ruler degeneracy and the problem with point-H0 priors for very late transitions have close precedents. The bibliography identifies them; only the particular finite-distance, fixed-band and bounded-ratio constructions are proposed as incremental methodological contributions.",
+    "Original Pantheon is older than Pantheon+ and DES-Dovekie. Their full modern covariance products were not retrieved for this analysis, and the full local-distance-network likelihood was not run. Sample overlap and calibration ancestry prevent treating supernova compilations as independent evidence.",
+    "Calculations use compressed Gaussian likelihoods and effective redshift nodes. Rapid intra-bin changes may invalidate those compressions; no original supernova light-curve, calibrated host-distance or raw DESI clustering reanalysis is included.",
+    "The geometric constraint does not distinguish a ruler shift, magnitude-calibration shift, varying distance duality or failure of its expansion/flatness assumptions. It does not demonstrate photon nonconservation, a total-NEC violation or a new microscopic dark-energy mechanism.",
+    "Keep sibling directories 002 and 003 intact. The Python analysis imports the earlier DESI envelope; Node programs read the original Pantheon files in 003, where their source license is preserved. 004 uses ../003/requirements.txt and has no separate dependency lockfile.",
+    "extension.py consumes archived chord_results.json. If inputs or the chord implementation change, regenerate that JSON with node chord.mjs > chord_results.json before using the extension. The JSON and selected RUN_RECORDS.md do not constitute a full end-to-end survey simulation.",
+    "The additional DES Y6 point is an author-supplied value from the cited publication and compilation, not a newly bundled survey likelihood. It enters the finite-envelope sensitivity only, not the high-redshift chord results.",
+    "The reference intervals are a fixed design device with an explicit passing witness required. They are not an observational determination of the true expansion model. Removing all bounds on the decline of H makes the geometric test inconclusive."
+  ],
+  "sources": [
+    {
+      "label": "Submitted PROMETHEUS 004 note — immutable revision e584640",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/blob/e584640e16b159543fd9656b2baa87dc373d5626/docs/cosmology/004/README.md"
+    },
+    {
+      "label": "Author-supplied literature review and input provenance",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/blob/e584640e16b159543fd9656b2baa87dc373d5626/docs/cosmology/004/LITERATURE.md"
+    },
+    {
+      "label": "Selected author-run numerical outputs",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/blob/e584640e16b159543fd9656b2baa87dc373d5626/docs/cosmology/004/RUN_RECORDS.md"
+    },
+    {
+      "label": "Required prior 003: envelope method, Pantheon data/license and early-calibration provenance",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/blob/e584640e16b159543fd9656b2baa87dc373d5626/docs/cosmology/003/README.md"
+    },
+    {
+      "label": "Required prior 002: embedded DESI Gaussian data and covariance",
+      "url": "https://github.com/RabbDavid/OpenScienceProject/blob/e584640e16b159543fd9656b2baa87dc373d5626/docs/cosmology/002/research.py"
+    },
+    {
+      "label": "Scolnic et al. (2018), original Pantheon data",
+      "url": "https://arxiv.org/abs/1710.00845"
+    },
+    {
+      "label": "Camarena and Marra, matched effective SN magnitude calibration; author cites README blob 53914a67edd6db3f67447cb255d3ff2b7d28cd99",
+      "url": "https://github.com/valerio-marra/CalPriorSNIa"
+    },
+    {
+      "label": "Camarena and Marra, local supernova calibration method",
+      "url": "https://doi.org/10.1103/PhysRevResearch.2.013028"
+    },
+    {
+      "label": "Efstathiou (2021), magnitude calibration instead of point-H0 priors for late transitions",
+      "url": "https://doi.org/10.1093/mnras/stab1588"
+    },
+    {
+      "label": "DESI DR2 compressed BAO likelihood reference",
+      "url": "https://arxiv.org/abs/2503.14738"
+    },
+    {
+      "label": "Planck 2018 VI cosmological parameters",
+      "url": "https://doi.org/10.1051/0004-6361/201833910"
+    },
+    {
+      "label": "Mena-Fernandez et al. (2026), DESI-independent DES angular BAO measurement",
+      "url": "https://doi.org/10.1103/d474-zzzf"
+    },
+    {
+      "label": "Lozano Torres (2026), Table 1 compilation used for the DES Y6 input",
+      "url": "https://doi.org/10.1093/mnras/stag1607"
+    },
+    {
+      "label": "Melchiorri (2026), prior calibration/redshift-mode analysis of the normalization degeneracy",
+      "url": "https://doi.org/10.1103/2glj-ljfh"
+    },
+    {
+      "label": "Local Distance Network code and data identified for follow-up; not fitted here",
+      "url": "https://github.com/StefCas789/H0DN"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "LITERATURE.md",
+      "kind": "report",
+      "sha256": "50d18bb9c2edaf48d854fa4f1239b12b438d04a8b7f25bf43aa1306ee7cf1969"
+    },
+    {
+      "path": "README.md",
+      "kind": "report",
+      "sha256": "1c3ac7048882f462fbe85db6e76d54fd236a19a9c6009d5874290ba8e7ad29ab"
+    },
+    {
+      "path": "RUN_RECORDS.md",
+      "kind": "result",
+      "sha256": "f57600f1563da93d9eeaee3dbf3f2c6667d2008653fe86aa055cda2097a48eac"
+    },
+    {
+      "path": "chord.mjs",
+      "kind": "code",
+      "sha256": "ec1ab28e17cb89ddb14dd92c424fb0e35892d1f72adae05c7d2992ee5c5a88d2"
+    },
+    {
+      "path": "chord_results.json",
+      "kind": "result",
+      "sha256": "b70b2e91884f105d038a096aa86ea79d3f2c033fd551e44f0b0436f2b767894a"
+    },
+    {
+      "path": "extension.py",
+      "kind": "code",
+      "sha256": "6e787b682f6a90604d6e16901478b89d122fd024262a991770873ae84712b18a"
+    },
+    {
+      "path": "finite_ladder.py",
+      "kind": "code",
+      "sha256": "987a5a1e2806afa2e666fb336fe29fa98361cf9b30277eb78d901c22af97c3fa"
+    },
+    {
+      "path": "geometry.mjs",
+      "kind": "code",
+      "sha256": "0f63bc03ab8fb15d9609d27438fcc08019cd30cd691a48f13148364864a1bed7"
+    },
+    {
+      "path": "geometry_results.json",
+      "kind": "result",
+      "sha256": "63fc91eb23449eb227663c6c430f44d80250d183eecbde8e566705dbfefd1021"
+    },
+    {
+      "path": "hubble_drop.mjs",
+      "kind": "code",
+      "sha256": "b3e78f774abc535ad5b4a9e5118607acac24906449c75b9ff1ba6b93a60e9110"
+    },
+    {
+      "path": "hubble_drop_results.json",
+      "kind": "result",
+      "sha256": "94ffd332aec248f055d2d6646c9eed1012ddd391942a315ab5c53b35747085b2"
+    },
+    {
+      "path": "pantheon_local_scores.json",
+      "kind": "result",
+      "sha256": "18a8e4162584fa4f752a643775af252adee37d13dcb5b8d0e7cf254a403648f0"
+    }
+  ],
+  "reproduce": [
+    "cd docs/cosmology/004",
+    "python -m pip install -r ../003/requirements.txt",
+    "node geometry.mjs",
+    "node chord.mjs",
+    "node hubble_drop.mjs",
+    "OPENBLAS_NUM_THREADS=1 python finite_ladder.py",
+    "OPENBLAS_NUM_THREADS=1 python extension.py"
+  ]
+}

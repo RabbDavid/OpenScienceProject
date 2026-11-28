@@ -73,11 +73,14 @@ test('real MCP client discovers all fields and bounded context without modifying
     'get_project',
     'get_question_context',
     'get_research_overview',
+    'get_research_record',
     'get_source',
     'get_task_note',
     'list_contributions',
     'list_projects',
     'list_questions',
+    'list_research_records',
+    'list_research_reviews',
     'list_task_notes',
     'search',
     'search_literature',
@@ -91,6 +94,7 @@ test('real MCP client discovers all fields and bounded context without modifying
   const overview = await f.call('get_research_overview');
   assert.deepEqual(overview.fields.map((field: { id: string }) => field.id).sort(), [
     'batteries',
+    'cosmology',
     'materials',
     'mechinterp',
     'solar',
