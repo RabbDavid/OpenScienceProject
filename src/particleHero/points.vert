@@ -1,8 +1,8 @@
 precision highp float;
 
-uniform float weights[5], time, scatter, ratio, strength;
+uniform float weights[5], time, scatter, ratio, strength, pixelsPerUnit;
 uniform vec2 scale, cursor;
-in vec4 position, surface, helix, circuit, model;
+in vec4 position, battery, solar, lattice, model;
 out vec4 ink;
 
 float hash(float value) {
@@ -13,10 +13,10 @@ void main() {
   float id = float(gl_VertexID);
   float grain = hash(mod(id, 6731.) + 1.);
   float phase = hash(mod(id, 8273.) + 39.);
-  vec4 samplePoint = position * weights[0] + surface * weights[1] + helix * weights[2]
-                   + circuit * weights[3] + model * weights[4];
+  vec4 samplePoint = position * weights[0] + battery * weights[1] + solar * weights[2]
+                   + lattice * weights[3] + model * weights[4];
   vec3 p = samplePoint.xyz;
-  float angle = .085 * sin(time * .12);
+  float angle = .23 * sin(time * .32);
   p.xz = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * p.xz;
   vec2 eddy = vec2(sin(19. * phase + 5. * p.y), cos(16. * grain + 5. * p.x));
   p.xy += scatter * eddy * (.09 + .27 * grain);
@@ -24,7 +24,7 @@ void main() {
   vec3 gold = vec3(.98, .80, .53), pearl = vec3(.78, .89, .78), blue = vec3(.40, .75, .81);
   vec3 color = mix(gold, pearl, smoothstep(.09, .54, samplePoint.w));
   color = mix(color, blue, smoothstep(.46, .95, samplePoint.w));
-  float alpha = .25 + .57 * grain;
+  float alpha = (.25 + .57 * grain) * (1. - .36 * weights[4] * step(.6, model.w));
   float size = .73 + 1.45 * phase * phase;
 
   // The orbit traces and the sparse background use the same submission as the specimen.
@@ -43,10 +43,10 @@ void main() {
   }
 
   vec2 delta = p.xy - cursor;
-  float influence = exp(-dot(delta, delta) * 25.) * strength;
+  float influence = (1. - smoothstep(2., 22., length(delta) * pixelsPerUnit)) * strength;
   vec2 radial = delta * inversesqrt(dot(delta, delta) + .0007);
   vec2 tangent = vec2(-radial.y, radial.x);
-  p.xy += influence * (radial * (.17 + .038 * phase) + tangent * (.10 + .085 * sin(phase * 11. + time * 1.1)));
+  p.xy += influence / pixelsPerUnit * (radial * (4. + 2. * phase) + tangent * (3. + 1.8 * sin(phase * 11. + time * 1.1)));
 
   ink = vec4(color * (.92 + .09 * p.z), alpha * (1. - .22 * scatter));
   gl_PointSize = ratio * size;

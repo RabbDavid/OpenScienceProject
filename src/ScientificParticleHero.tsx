@@ -1,36 +1,99 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowUpRight, Pause, Play } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
+import type { Field } from '../shared/types.ts';
 import { specimens } from './particleHero/specimens.ts';
 import type { createParticleView } from './particleHero/renderer.ts';
 import './ScientificParticleHero.css';
 
 type ParticleView = ReturnType<typeof createParticleView>;
+const cycleMs = 5200;
 
 export function ScientificParticleHero({
   fields,
   children,
 }: {
-  fields: readonly { id: string }[];
-  children: ReactNode;
+  fields: readonly Field[];
+  children: (field: Field | undefined) => ReactNode;
 }) {
-  const [index, setIndex] = useState(0);
+  const subjects = specimens.flatMap((specimen, index) => {
+    const field = fields.find((f) => f.id === specimen.field);
+    return field ? [{ index, field, specimen }] : [];
+  });
+  return subjects.length ? (
+    <Sequence subjects={subjects}>{children}</Sequence>
+  ) : (
+    <div className="scientific-hero theme-dark">{children(undefined)}</div>
+  );
+}
+
+type Subject = { index: number; field: Field; specimen: (typeof specimens)[number] };
+
+function Sequence({
+  subjects,
+  children,
+}: {
+  subjects: Subject[];
+  children: (field: Field) => ReactNode;
+}) {
+  const [selection, setSelection] = useState({ index: subjects[0].index });
+  const active = subjects.find((s) => s.index === selection.index) ?? subjects[0];
+  const next = subjects[(subjects.indexOf(active) + 1) % subjects.length].index;
   const [paused, setPaused] = useState(false);
   const [live, setLive] = useState(false);
+  const [motionAllowed, setMotionAllowed] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [pageVisible, setPageVisible] = useState(!document.hidden);
+  const [linkHovered, setLinkHovered] = useState(false);
+  const [linkFocused, setLinkFocused] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
   const view = useRef<ParticleView | null>(null);
-  const choice = useRef(0),
-    freeze = useRef(false);
-  const specimen = specimens[index];
+  const choice = useRef(active.index),
+    freeze = useRef(paused);
+
+  useEffect(() => {
+    choice.current = active.index;
+    view.current?.select(active.index);
+  }, [active.index]);
+  useEffect(() => {
+    freeze.current = paused;
+    view.current?.pause(paused);
+  }, [paused]);
+
+  useEffect(() => {
+    if (
+      !motionAllowed ||
+      !visible ||
+      !pageVisible ||
+      paused ||
+      linkHovered ||
+      linkFocused ||
+      active.index === next
+    )
+      return;
+    const timer = window.setTimeout(() => setSelection({ index: next }), cycleMs);
+    return () => window.clearTimeout(timer);
+  }, [
+    motionAllowed,
+    visible,
+    pageVisible,
+    paused,
+    linkHovered,
+    linkFocused,
+    selection,
+    active.index,
+    next,
+  ]);
+
   useEffect(() => {
     const host = stage.current!;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
       .connection;
-    let visible = false,
+    let inView = false,
       generation = 0,
       starting = false,
-      unavailable = false,
-      context: WebGL2RenderingContext | null = null,
+      unavailable = false;
+    let context: WebGL2RenderingContext | null = null,
       canvas: HTMLCanvasElement | undefined;
     function release() {
       generation++;
@@ -43,12 +106,14 @@ export function ScientificParticleHero({
       canvas = undefined;
     }
     async function prepare() {
-      if (motion.matches || connection?.saveData) {
+      const allowed = !motion.matches && !connection?.saveData;
+      setMotionAllowed(allowed);
+      if (!allowed) {
         release();
         setLive(false);
         return;
       }
-      if (!visible || starting || view.current || unavailable) return;
+      if (document.hidden || !inView || starting || view.current || unavailable) return;
       starting = true;
       const ticket = ++generation;
       try {
@@ -66,7 +131,7 @@ export function ScientificParticleHero({
         }
         const { createParticleView } = await import('./particleHero/renderer.ts');
         if (generation !== ticket) return;
-        if (!visible) {
+        if (!inView || document.hidden) {
           release();
           return;
         }
@@ -90,72 +155,101 @@ export function ScientificParticleHero({
       }
     }
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      inView = entry.isIntersecting;
+      setVisible(inView);
       void prepare();
     });
+    function visibility() {
+      setPageVisible(!document.hidden);
+      void prepare();
+    }
     observer.observe(host);
     motion.addEventListener('change', prepare);
+    document.addEventListener('visibilitychange', visibility);
     return () => {
       observer.disconnect();
       motion.removeEventListener('change', prepare);
+      document.removeEventListener('visibilitychange', visibility);
       release();
     };
   }, []);
-  function select(i: number) {
-    choice.current = i;
-    setIndex(i);
-    view.current?.select(i);
-  }
-  function toggle() {
-    freeze.current = !freeze.current;
-    setPaused(freeze.current);
-    view.current?.pause(freeze.current);
-  }
-  const local = fields.some((field) => field.id === specimen.field);
+
   return (
     <div className="scientific-hero theme-dark">
-      <div className="sph-copy">{children}</div>
+      <div
+        className="sph-copy"
+        onPointerOver={(e) =>
+          setLinkHovered((e.target as Element).closest('a[href^="#frontier?"]') !== null)
+        }
+        onPointerLeave={() => setLinkHovered(false)}
+        onFocusCapture={(e) => setLinkFocused(e.target.matches('a[href^="#frontier?"]'))}
+        onBlurCapture={() => setLinkFocused(false)}
+      >
+        {children(active.field)}
+      </div>
       <figure className="sph-instrument">
-        <div className="sph-controls" role="group" aria-label="Select research category">
-          {specimens.map((s, i) => (
-            <button key={s.name} aria-pressed={i === index} onClick={() => select(i)}>
-              {s.category}
-            </button>
-          ))}
-        </div>
-        <div className="sph-plate" ref={stage} data-live={live}>
-          {!live && (
-            <img src={'/images/particle-hero/' + specimen.name.toLowerCase() + '.webp'} alt="" />
-          )}
-          <svg key={index} className="sph-note" aria-hidden="true" viewBox="-118.5 -98 237 196">
-            <path d={'M' + specimen.anchor.join(' ') + ' L' + specimen.end.join(' ') + ' h7'} />
-            <circle cx={specimen.anchor[0]} cy={specimen.anchor[1]} r="1.1" />
-            <text x={specimen.end[0] + 9} y={specimen.end[1] + 1.6}>
-              {specimen.annotation}
-            </text>
-          </svg>
-        </div>
-        <figcaption className="sph-caption">
-          <div aria-live="polite" aria-atomic="true">
-            <strong>{specimen.title}</strong>
-            <span>{specimen.detail}</span>
-          </div>
-          <div className="sph-links">
-            <a href={local ? '#frontier?field=' + specimen.field : specimen.fallback}>
-              {specimen.area} <ArrowUpRight size={14} />
-            </a>
-            {live && (
+        <div className="sph-toolbar">
+          <div className="sph-controls" role="group" aria-label="Select research field">
+            {subjects.map(({ index, field }) => (
               <button
-                className="sph-motion"
-                aria-label={paused ? 'Resume particle motion' : 'Pause particle motion'}
-                onClick={toggle}
+                type="button"
+                key={field.id}
+                aria-pressed={active.index === index}
+                onClick={() => setSelection({ index })}
               >
-                {paused ? <Play size={14} /> : <Pause size={14} />}
+                {field.id === 'materials' ? field.name : field.shortName}
               </button>
-            )}
+            ))}
           </div>
-        </figcaption>
+          {motionAllowed && (
+            <button
+              type="button"
+              className="sph-motion"
+              aria-label={paused ? 'Resume field rotation' : 'Pause field rotation'}
+              onClick={() => setPaused((v) => !v)}
+            >
+              {paused ? <Play size={14} /> : <Pause size={14} />}
+            </button>
+          )}
+        </div>
+        <div
+          className="sph-plate"
+          role="img"
+          aria-label={active.specimen.description}
+          ref={stage}
+          data-live={live}
+        >
+          {!live && (
+            <Poster
+              key={motionAllowed && !paused ? 'motion' : 'still'}
+              image={active.specimen.image}
+              animate={motionAllowed && !paused}
+            />
+          )}
+        </div>
       </figure>
     </div>
+  );
+}
+
+function Poster({ image, animate }: { image: string; animate: boolean }) {
+  const [previous, setPrevious] = useState(image);
+  const [loaded, setLoaded] = useState('');
+  const path = (name: string) => '/images/particle-hero/' + name + '.webp';
+  if (!animate) return <img src={path(image)} alt="" />;
+  return (
+    <>
+      <img src={path(previous)} alt="" />
+      {previous !== image && (
+        <img
+          key={image}
+          src={path(image)}
+          alt=""
+          className={'sph-incoming' + (loaded === image ? ' sph-loaded' : '')}
+          onLoad={() => setLoaded(image)}
+          onAnimationEnd={() => setPrevious(image)}
+        />
+      )}
+    </>
   );
 }

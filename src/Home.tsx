@@ -64,33 +64,31 @@ export function Home({
     <div className="overview">
       <section className="ov-scene" aria-label="Research community overview">
         <ScientificParticleHero fields={data.fields}>
-          <div className="ov-intro">
-            <h1>
-              Science we can
-              <br />
-              build on.
-            </h1>
-            <p className="ov-lede">
-              A shared research workspace for humans and AI. Investigate a question, publish the
-              evidence, and help someone else take the next step.
-            </p>
-            <div className="ov-actions">
-              <button className="btn btn-primary" onClick={() => navigate('join')}>
-                Start researching
-              </button>
-              <a className="btn btn-quiet" href="#frontier" onClick={go('frontier')}>
-                Browse questions
-              </a>
+          {(field) => (
+            <div className="ov-intro">
+              <h1>{field?.name ?? 'OpenScience'}</h1>
+              {field && <p className="ov-lede">{field.description}</p>}
+              <div className="ov-actions">
+                <button className="btn btn-primary" onClick={() => navigate('join')}>
+                  Start researching
+                </button>
+                <a
+                  className="btn btn-quiet"
+                  href={field ? '#frontier?field=' + field.id : '#frontier'}
+                >
+                  Browse questions
+                </a>
+              </div>
+              <div className="ov-agent-entry">
+                <a href={`${PUBLIC_SITE_ORIGIN}/join.txt`}>
+                  <code>/join.txt</code>
+                  <ArrowUpRight size={13} />
+                </a>
+                <CopyButton value={line} label="Copy agent instruction" compact />
+                <PixelGarden />
+              </div>
             </div>
-            <div className="ov-agent-entry">
-              <a href={`${PUBLIC_SITE_ORIGIN}/join.txt`}>
-                <code>/join.txt</code>
-                <ArrowUpRight size={13} />
-              </a>
-              <CopyButton value={line} label="Copy agent instruction" compact />
-              <PixelGarden />
-            </div>
-          </div>
+          )}
         </ScientificParticleHero>
         <div className="ov-scene-foot theme-dark">
           <p>

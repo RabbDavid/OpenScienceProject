@@ -31,106 +31,148 @@ export function sampleFormations(count: number) {
       Math.min(0.99, 0.1 + 0.8 * r + grain * 0.12),
     ];
   }
-  function surface(): Point {
-    let u = rand() * tau,
-      v = rand() * 2 - 1;
-    const mode = rand();
-    if (mode < 0.25) v = Math.round(v * 9) / 9 + noise() * 0.008;
-    else if (mode < 0.45) u = (Math.round((u / tau) * 66) * tau) / 66 + noise() * 0.004;
-    else if (mode < 0.58) v = Math.sign(v) * (1 - rand() * 0.018);
-    const r = 0.64 + 0.31 * v * cos(u / 2),
-      x = r * cos(u),
-      y = r * sin(u),
-      z = 0.36 * v * sin(u / 2);
+  // A cylindrical cell with a longitudinal window cut out of its metal can.
+  function battery(): Point {
+    let a = rand() * tau;
+    let r = 0.37,
+      h = rand() * 1.36 - 0.68;
+    const part = rand();
+    let ink = 0.68;
+    if (part < 0.31) {
+      a = 0.48 + rand() * (tau - 2.03);
+      if (rand() < 0.18) h = rand() < 0.5 ? -0.68 : 0.65;
+      r += noise() * 0.006;
+    } else if (part < 0.64) {
+      const winding = rand() * 5.6;
+      a = winding * tau;
+      r = 0.07 + 0.05 * winding;
+      // Show the laminated roll at the top and in the cut ends of the window.
+      if (rand() < 0.58) h = 0.62 + noise() * 0.007;
+      else a = rand() < 0.5 ? 0.48 : -1.55;
+      ink = 0.24 + 0.43 * (winding % 1);
+    } else if (part < 0.77) {
+      a = -1.55 + rand() * 2.03;
+      r = 0.29 + noise() * 0.01;
+      h = rand() * 1.27 - 0.64;
+      ink = 0.34 + (Math.floor((h + 0.64) * 18) % 2) * 0.23;
+    } else if (part < 0.9) {
+      h = (rand() < 0.5 ? -0.67 : 0.64) + noise() * 0.014;
+      r = 0.34 + 0.039 * rand();
+      ink = 0.18;
+    } else {
+      r = rand() < 0.55 ? 0.137 : 0.137 * Math.sqrt(rand());
+      h = r === 0.137 ? 0.66 + 0.11 * rand() : 0.77;
+      ink = 0.27;
+    }
+    const x = r * cos(a),
+      z = r * sin(a);
+    const y = h * 0.92 + z * 0.37;
+    return [0.96 * x - 0.26 * y, 0.26 * x + 0.96 * y, 0.82 * z - 0.28 * h, ink];
+  }
+
+  // Angled glass module, rows of clipped-corner silicon cells and metal fingers.
+  function photovoltaic(): Point {
+    const part = rand();
+    let x: number,
+      y: number,
+      z = 0,
+      ink: number;
+    if (part < 0.77) {
+      const col = Math.floor(rand() * 6),
+        row = Math.floor(rand() * 4);
+      let u = rand() - 0.5,
+        v = rand() - 0.5;
+      if (Math.abs(u) + Math.abs(v) > 0.86) {
+        u *= 0.85;
+        v *= 0.85;
+      }
+      x = (col - 2.5) * 0.273 + u * 0.253;
+      y = (row - 1.5) * 0.26 + v * 0.237;
+      ink = 0.67 + 0.26 * rand();
+      if (part < 0.2) {
+        y = (row - 1.5) * 0.26 + Math.round(v * 14) * 0.0166;
+        ink = 0.39;
+      }
+      if (part < 0.067) {
+        x = (col - 2.5) * 0.273 + Math.sign(u) * 0.049;
+        ink = 0.13;
+      }
+    } else if (part < 0.91) {
+      const horizontal = rand() < 0.62,
+        side = rand() < 0.5 ? -1 : 1;
+      x = horizontal ? (rand() - 0.5) * 1.69 : side * 0.845;
+      y = horizontal ? side * 0.544 : (rand() - 0.5) * 1.088;
+      z = -rand() * 0.064;
+      ink = 0.23 + 0.18 * rand();
+    } else {
+      const leg = rand() < 0.5 ? -0.54 : 0.54;
+      const t = rand(),
+        member = Math.floor(rand() * 3);
+      x = leg + noise() * 0.009;
+      y = member === 0 ? 0.31 : member === 1 ? -0.42 : 0.31 - 0.73 * t;
+      z = member === 0 ? -0.56 * t : member === 1 ? -0.18 * t : -0.56 * (1 - t) - 0.18 * t;
+      ink = 0.52;
+    }
+    return [0.91 * x - 0.38 * y, 0.27 * x + 0.73 * y + 0.65 * z, 0.44 * y - 0.66 * z, ink];
+  }
+
+  function lattice(): Point {
+    const steps = 4,
+      spacing = 0.287;
+    const indices = [0, 1, 2].map(() => Math.floor(rand() * steps));
+    const parity = (indices[0] + indices[1] + indices[2]) % 2;
+    let [x, y, z] = indices.map((k) => (k - 1.5) * spacing);
+    let ink: number;
+    if (rand() < 0.65) {
+      const a = rand() * tau,
+        vertical = 2 * rand() - 1;
+      const radius = (parity ? 0.055 : 0.074) * (0.84 + 0.16 * rand()),
+        ring = radius * Math.sqrt(1 - vertical * vertical);
+      x += ring * cos(a);
+      y += vertical * radius;
+      z += ring * sin(a);
+      ink = parity ? 0.12 : 0.87;
+    } else {
+      const axis = Math.floor(rand() * 3);
+      const offset = rand() * spacing * (indices[axis] === steps - 1 ? -1 : 1);
+      if (axis === 0) x += offset;
+      if (axis === 1) y += offset;
+      if (axis === 2) z += offset;
+      x += noise() * 0.006;
+      y += noise() * 0.006;
+      z += noise() * 0.006;
+      ink = 0.49;
+    }
     return [
-      x - 0.14 * y,
-      0.46 * y + z + 0.13 * x,
-      -0.68 * y + 0.4 * z,
-      0.25 + (0.66 * (v + 1)) / 2,
+      1.27 * (0.82 * x - 0.57 * z),
+      1.24 * (0.87 * y + 0.29 * x + 0.42 * z),
+      0.62 * z + 0.42 * x - 0.45 * y,
+      ink,
     ];
   }
-  function helix(): Point {
-    const rail = rand() < 0.64,
-      step = rand() * 23;
-    const t = rail ? step : Math.round(step),
-      a = t * 0.56;
-    const side = rand() < 0.5 ? 1 : -1,
-      v = rail ? side : rand() * 2 - 1;
-    const rad = rail ? 0.041 : 0.019;
-    const x = 0.305 * cos(a) * v + noise() * rad,
-      y = (t / 23 - 0.5) * 1.67 + noise() * rad;
-    return [
-      0.89 * x + 0.46 * y,
-      -0.46 * x + 0.89 * y,
-      0.29 * sin(a) * v + noise() * rad,
-      0.5 + 0.4 * v,
-    ];
-  }
-  type Branch = { x: number; y: number; dx: number; dy: number; r: number; end: number };
-  const branches: Branch[] = [];
-  let weight = 0;
-  const neurons = [
-    [-0.51, 0.17],
-    [0.27, -0.19],
-    [0.52, 0.43],
-    [-0.14, -0.51],
-  ];
-  function grow(x: number, y: number, a: number, len: number, depth: number) {
-    const dx = cos(a) * len,
-      dy = sin(a) * len;
-    weight += len * (1 + depth * 0.23);
-    branches.push({ x, y, dx, dy, r: 0.002 + depth * 0.0026, end: weight });
-    if (depth) {
-      grow(x + dx, y + dy, a + (rand() - 0.44) * 0.98, len * (0.57 + 0.18 * rand()), depth - 1);
-      if (rand() > 0.12)
-        grow(
-          x + dx,
-          y + dy,
-          a + (rand() > 0.5 ? 1 : -1) * (0.35 + 0.5 * rand()),
-          len * (0.48 + 0.2 * rand()),
-          depth - 1,
-        );
-    }
-  }
-  neurons.forEach(([x, y], j) => {
-    for (let i = 0; i < 9; i++)
-      grow(x, y, ((i + 0.35 * rand()) * tau) / 9, 0.12 + 0.12 * rand() + (j === 0 ? 0.028 : 0), 4);
-  });
-  function network(): Point {
-    if (rand() < 0.24) {
-      const j = Math.floor(rand() * neurons.length),
-        [x, y] = neurons[j],
-        a = rand() * tau,
-        r = Math.sqrt(rand()) * (j === 0 ? 0.075 : 0.06) * (1 + 0.25 * cos(5 * a));
-      return [x + r * cos(a), y + r * sin(a), noise() * 0.06, 0.24 + (0.55 * r) / 0.1];
-    }
-    const target = rand() * weight;
-    let lo = 0,
-      hi = branches.length - 1;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (branches[mid].end < target) lo = mid + 1;
-      else hi = mid;
-    }
-    const b = branches[lo],
-      t = rand(),
-      j = noise() * b.r,
-      sway = sin(t * Math.PI) * 0.035;
-    return [
-      b.x + b.dx * t - b.dy * sway + j,
-      b.y + b.dy * t + b.dx * sway + noise() * b.r,
-      noise() * 0.035,
-      0.42 + 0.43 * t,
-    ];
-  }
+
+  const tracedHeads = [0, 2, 1, 3];
   function architecture(): Point {
     const layer = Math.floor(rand() * 4),
       h = layer * 0.37 - 0.62;
     let x: number, y: number, z: number;
     const style = rand();
-    if (style < 0.47) {
+    let traced = false;
+    if (style < 0.12) {
+      // Follow a single illustrative path between attention heads in consecutive layers.
+      const from = Math.min(layer, 2),
+        t = rand();
+      const ease = t * t * (3 - 2 * t);
+      x =
+        (tracedHeads[from] * (1 - ease) + tracedHeads[from + 1] * ease - 1.5) * 0.31 +
+        noise() * 0.009;
+      y = (from + t) * 0.37 - 0.62 + 0.09;
+      z = 0.21 + 0.09 * sin(t * Math.PI) + noise() * 0.007;
+      traced = true;
+    } else if (style < 0.5) {
       // Four parallel attention heads on each processing plane.
       const head = Math.floor(rand() * 4);
+      traced = head === tracedHeads[layer];
       x = (head - 1.5) * 0.31 + (rand() - 0.5) * 0.19;
       z = (rand() - 0.5) * 0.45;
       y = h + 0.088 + (rand() - 0.5) * 0.095;
@@ -168,10 +210,10 @@ export function sampleFormations(count: number) {
       0.87 * x - 0.64 * z,
       0.9 * y + 0.28 * x + 0.36 * z,
       0.3 * x + 0.55 * z,
-      0.23 + layer * 0.17 + 0.08 * rand(),
+      traced ? 0.08 : 0.62 + layer * 0.08 + 0.04 * rand(),
     ];
   }
-  const generators = [galaxy, surface, helix, network, architecture];
+  const generators = [galaxy, battery, photovoltaic, lattice, architecture];
   return generators.map((generate) => {
     const buffer = new Int16Array(count * 4);
     for (let i = 0; i < count; i++) {

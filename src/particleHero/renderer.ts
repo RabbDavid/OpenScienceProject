@@ -34,6 +34,7 @@ export function createParticleView(
     scale: { value: new Vector2() },
     cursor: { value: new Vector2(3, 3) },
     ratio: { value: 1 },
+    pixelsPerUnit: { value: 1 },
     time: { value: 0 },
     scatter: { value: 0 },
     strength: { value: 0 },
@@ -70,6 +71,8 @@ export function createParticleView(
     armed = 0,
     movedAt = 0,
     nextFrame = 0;
+  let idleTimer = 0,
+    idleFrame = false;
   const goal = new Vector2(3, 3);
   const worker = new Worker(new URL('./sample.worker.ts', import.meta.url), { type: 'module' });
   function resize() {
@@ -81,6 +84,7 @@ export function createParticleView(
     renderer.setSize(width, height, false);
     uniforms.scale.value.set((2 * pixels) / width, (2 * pixels) / height);
     uniforms.ratio.value = dpr;
+    uniforms.pixelsPerUnit.value = pixels;
     if (ready && visible && !document.hidden) draw();
   }
   function draw() {
@@ -98,7 +102,7 @@ export function createParticleView(
     nextFrame = nextFrame && now - nextFrame < 16.67 ? nextFrame + 1000 / 60 : now + 1000 / 60;
     last = now;
     const dt = Math.min(0.05, elapsed);
-    clock += dt;
+    clock += Math.min(0.15, elapsed);
     uniforms.time.value = clock;
     if (progress < 1) {
       progress = Math.min(1, progress + dt / 1.65);
@@ -110,7 +114,7 @@ export function createParticleView(
     uniforms.cursor.value.lerp(goal, follow);
     uniforms.strength.value += (armed - uniforms.strength.value) * follow;
     draw();
-    if (elapsed > 0) {
+    if (!idleFrame && elapsed > 0) {
       sampleTime += Math.min(elapsed, 0.25);
       samples++;
       if (sampleTime >= 0.65 && samples >= 4) {
@@ -126,13 +130,23 @@ export function createParticleView(
         }
       }
     }
-    if (
-      !paused &&
-      (progress < 1 || (armed ? now - movedAt < 900 : uniforms.strength.value > 0.002))
-    )
+    idleFrame = false;
+    if (paused) return;
+    if (progress < 1 || (armed ? now - movedAt < 900 : uniforms.strength.value > 0.002)) {
       frame = requestAnimationFrame(animate);
+    } else {
+      // The specimen drifts gently between transitions. Sleep between ambient frames.
+      idleTimer = window.setTimeout(() => {
+        idleTimer = 0;
+        idleFrame = true;
+        frame = requestAnimationFrame(animate);
+      }, 72);
+    }
   }
   function sync() {
+    clearTimeout(idleTimer);
+    idleTimer = 0;
+    idleFrame = false;
     cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
@@ -179,6 +193,7 @@ export function createParticleView(
   function dispose() {
     if (dead) return;
     dead = true;
+    clearTimeout(idleTimer);
     cancelAnimationFrame(frame);
     worker.terminate();
     size.disconnect();
@@ -208,7 +223,7 @@ export function createParticleView(
   };
   worker.onmessage = ({ data }: MessageEvent<Int16Array[]>) => {
     if (dead) return;
-    ['position', 'surface', 'helix', 'circuit', 'model'].forEach((name, i) =>
+    ['position', 'battery', 'solar', 'lattice', 'model'].forEach((name, i) =>
       geometry.setAttribute(name, new BufferAttribute(data[i], 4, true)),
     );
     geometry.setDrawRange(0, quality);
