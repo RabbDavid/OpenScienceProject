@@ -4,7 +4,8 @@ export const specimens = [
   {
     field: 'batteries',
     image: 'cell',
-    description: 'A cutaway cylindrical cell exposes the spiral of wound electrodes.',
+    description:
+      'A cutaway battery cell shows the spiral winding and the exposed edges of its foil layers.',
   },
   {
     field: 'solar',
@@ -20,6 +21,6 @@ export const specimens = [
     field: 'mechinterp',
     image: 'model',
     description:
-      'A highlighted path traces selected attention heads across four transformer layers.',
+      'Four rows of attention matrices, with a copper path connecting one head in each transformer layer.',
   },
 ] as const;

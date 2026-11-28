@@ -11,64 +11,95 @@ export function sampleFormations(count: number) {
   const noise = () => rand() + rand() + rand() - 1.5;
   function galaxy(): Point {
     const core = rand() < 0.17;
-    const r = core
+    let r = core
       ? Math.sqrt(-Math.log(Math.max(0.0001, rand()))) * 0.105
       : Math.pow(rand(), 0.81) * (0.86 + 0.14 * rand());
     const arm = Math.floor(rand() * 4);
     const grain = noise();
+    // Uneven associations along the arms break the outer disk into knots.
+    const knot = !core && rand() < 0.14;
+    if (knot) {
+      const group = Math.floor(rand() * 7);
+      r = 0.24 + 0.102 * group + 0.037 * sin(arm * 5 + group) + 0.022 * noise();
+    }
     const a = core
       ? rand() * tau
       : (arm * tau) / 4 +
         4.8 * Math.log(1 + 3 * r) +
-        (rand() < 0.25 ? rand() * tau : grain * (0.25 + 0.3 * (1 - r))) +
-        0.09 * sin(17 * r + arm);
+        (knot ? 0.12 * noise() : rand() < 0.23 ? rand() * tau : grain * (0.25 + 0.3 * (1 - r))) +
+        0.14 * sin(12 * r + arm);
     return [
       r * cos(a),
       r * sin(a),
       noise() * (core ? 0.085 : 0.024),
-      Math.min(0.99, 0.1 + 0.8 * r + grain * 0.12),
+      knot ? 0.5 + 0.14 * rand() : Math.min(0.99, 0.1 + 0.8 * r + grain * 0.12),
     ];
   }
-  // A cylindrical cell with a longitudinal window cut out of its metal can.
+  // Section through a wound cell. The open sector faces the viewer, exposing
+  // the copper and aluminium foils beneath the crimped jacket.
+  const foilInk = [0.2, 0.83, 0.42];
   function battery(): Point {
-    let a = rand() * tau;
-    let r = 0.37,
-      h = rand() * 1.36 - 0.68;
+    const opening = 2.8,
+      seam = 0.08;
     const part = rand();
-    let ink = 0.68;
-    if (part < 0.31) {
-      a = 0.48 + rand() * (tau - 2.03);
-      if (rand() < 0.18) h = rand() < 0.5 ? -0.68 : 0.65;
-      r += noise() * 0.006;
-    } else if (part < 0.64) {
-      const winding = rand() * 5.6;
-      a = winding * tau;
-      r = 0.07 + 0.05 * winding;
-      // Show the laminated roll at the top and in the cut ends of the window.
-      if (rand() < 0.58) h = 0.62 + noise() * 0.007;
-      else a = rand() < 0.5 ? 0.48 : -1.55;
-      ink = 0.24 + 0.43 * (winding % 1);
-    } else if (part < 0.77) {
-      a = -1.55 + rand() * 2.03;
-      r = 0.29 + noise() * 0.01;
-      h = rand() * 1.27 - 0.64;
-      ink = 0.34 + (Math.floor((h + 0.64) * 18) % 2) * 0.23;
-    } else if (part < 0.9) {
-      h = (rand() < 0.5 ? -0.67 : 0.64) + noise() * 0.014;
-      r = 0.34 + 0.039 * rand();
-      ink = 0.18;
+    let a = rand() * tau,
+      h = rand() * 1.24 - 0.62,
+      r = 0.38,
+      ink: number;
+    if (part < 0.24) {
+      a = seam + opening + rand() * (tau - opening);
+      ink = -0.28 - 0.57 * (0.5 + 0.5 * cos(a - 0.8));
+      if (rand() < 0.16) {
+        a = seam + (rand() < 0.5 ? 0 : opening);
+        ink = 0.52;
+      }
+    } else if (part < 0.52) {
+      // Peel the outer turns progressively back across the window.
+      const sheet = Math.floor(rand() * 3);
+      const edge = seam + (sheet / 3) * opening;
+      a = edge + (rand() * opening) / 3;
+      r = 0.22 + 0.054 * sheet;
+      const detail = rand();
+      // Stagger the lips so the construction also reads at thumbnail size.
+      h = -0.56 + (h + 0.62) * (0.75 + 0.085 * sheet);
+      if (detail < 0.14) a = edge;
+      else if (detail < 0.25) h = -0.56 + 1.24 * (0.75 + 0.085 * sheet);
+      ink = foilInk[sheet] + 0.05 * cos(a);
+    } else if (part < 0.67) {
+      // The top edge of one continuous spiral shows how the foils are wound.
+      const turns = rand() * 5.7;
+      a = tau * turns;
+      r = 0.065 + 0.051 * turns;
+      h = 0.57 + 0.01 * rand();
+      ink = rand() < 0.68 ? 0.13 : 0.45;
+    } else if (part < 0.82) {
+      const rim = rand();
+      if (rim > 0.58) a = seam + opening + rand() * (tau - opening);
+      h = (rim < 0.58 ? -0.62 : 0.61) + 0.028 * rand();
+      r += 0.008 * sin((Math.PI * (h + 0.62)) / 0.028);
+      if (rim < 0.14) r *= Math.sqrt(rand());
+      ink = 0.45;
+    } else if (part < 0.92) {
+      r = rand() < 0.6 ? 0.115 : 0.115 * Math.sqrt(rand());
+      h = r === 0.115 ? 0.65 + rand() * 0.09 : 0.74;
+      ink = 0.27 + 0.19 * rand();
     } else {
-      r = rand() < 0.55 ? 0.137 : 0.137 * Math.sqrt(rand());
-      h = r === 0.137 ? 0.66 + 0.11 * rand() : 0.77;
-      ink = 0.27;
+      r = 0.143 + rand() * 0.028;
+      h = 0.645;
+      ink = 0.84;
     }
     const x = r * cos(a),
       z = r * sin(a);
-    const y = h * 0.92 + z * 0.37;
-    return [0.96 * x - 0.26 * y, 0.26 * x + 0.96 * y, 0.82 * z - 0.28 * h, ink];
+    const up = 0.925 * h - 0.38 * z;
+    return [0.962 * x - 0.272 * up, 0.272 * x + 0.962 * up, 0.38 * h + 0.925 * z, ink];
   }
 
   // Angled glass module, rows of clipped-corner silicon cells and metal fingers.
+  const bracket = [
+    [0.55, -0.5, -0.035],
+    [0.5, -0.64, -0.23],
+    [0.69, -0.35, -0.55],
+  ];
   function photovoltaic(): Point {
     const part = rand();
     let x: number,
@@ -103,23 +134,36 @@ export function sampleFormations(count: number) {
       z = -rand() * 0.064;
       ink = 0.23 + 0.18 * rand();
     } else {
-      const leg = rand() < 0.5 ? -0.54 : 0.54;
+      const side = rand() < 0.5 ? -1 : 1;
       const t = rand(),
         member = Math.floor(rand() * 3);
-      x = leg + noise() * 0.009;
-      y = member === 0 ? 0.31 : member === 1 ? -0.42 : 0.31 - 0.73 * t;
-      z = member === 0 ? -0.56 * t : member === 1 ? -0.18 * t : -0.56 * (1 - t) - 0.18 * t;
-      ink = 0.52;
+      // Two splayed brackets meet the underside of the panel. Both feet lie
+      // along its ground line; the tie is visible below the active cells.
+      const from = bracket[member],
+        to = bracket[(member + 1) % bracket.length];
+      x = side * (from[0] + (to[0] - from[0]) * t) + noise() * 0.007;
+      y = from[1] + (to[1] - from[1]) * t;
+      z = from[2] + (to[2] - from[2]) * t;
+      ink = 0.67;
     }
-    return [0.91 * x - 0.38 * y, 0.27 * x + 0.73 * y + 0.65 * z, 0.44 * y - 0.66 * z, ink];
+    return [
+      0.91 * x - 0.38 * y,
+      0.27 * x + 0.73 * y + 0.65 * z + 0.1,
+      -0.23 * x - 0.61 * y + 0.76 * z,
+      ink,
+    ];
   }
 
   function lattice(): Point {
     const steps = 4,
       spacing = 0.287;
-    const indices = [0, 1, 2].map(() => Math.floor(rand() * steps));
-    const parity = (indices[0] + indices[1] + indices[2]) % 2;
-    let [x, y, z] = indices.map((k) => (k - 1.5) * spacing);
+    const ix = Math.floor(rand() * steps),
+      iy = Math.floor(rand() * steps),
+      iz = Math.floor(rand() * steps);
+    const parity = (ix + iy + iz) % 2;
+    let x = (ix - 1.5) * spacing,
+      y = (iy - 1.5) * spacing,
+      z = (iz - 1.5) * spacing;
     let ink: number;
     if (rand() < 0.65) {
       const a = rand() * tau,
@@ -129,10 +173,12 @@ export function sampleFormations(count: number) {
       x += ring * cos(a);
       y += vertical * radius;
       z += ring * sin(a);
-      ink = parity ? 0.12 : 0.87;
+      const light = 0.82 + 0.18 * vertical - 0.12 * cos(a) * Math.sqrt(1 - vertical * vertical);
+      ink = parity ? 0.1 + 0.24 * (1 - light) : 0.73 + 0.21 * light;
     } else {
       const axis = Math.floor(rand() * 3);
-      const offset = rand() * spacing * (indices[axis] === steps - 1 ? -1 : 1);
+      const index = axis === 0 ? ix : axis === 1 ? iy : iz;
+      const offset = rand() * spacing * (index === steps - 1 ? -1 : 1);
       if (axis === 0) x += offset;
       if (axis === 1) y += offset;
       if (axis === 2) z += offset;
@@ -149,66 +195,71 @@ export function sampleFormations(count: number) {
     ];
   }
 
+  // A schematic attention circuit. Each head has a causal attention matrix.
+  // Edges meet the same front ports that appear on the matrix frames.
   const tracedHeads = [0, 2, 1, 3];
+  const layerGap = 0.415,
+    headGap = 0.365,
+    port = 0.187;
   function architecture(): Point {
-    const layer = Math.floor(rand() * 4),
-      h = layer * 0.37 - 0.62;
-    let x: number, y: number, z: number;
-    const style = rand();
-    let traced = false;
-    if (style < 0.12) {
-      // Follow a single illustrative path between attention heads in consecutive layers.
-      const from = Math.min(layer, 2),
-        t = rand();
-      const ease = t * t * (3 - 2 * t);
-      x =
-        (tracedHeads[from] * (1 - ease) + tracedHeads[from + 1] * ease - 1.5) * 0.31 +
-        noise() * 0.009;
-      y = (from + t) * 0.37 - 0.62 + 0.09;
-      z = 0.21 + 0.09 * sin(t * Math.PI) + noise() * 0.007;
-      traced = true;
-    } else if (style < 0.5) {
-      // Four parallel attention heads on each processing plane.
-      const head = Math.floor(rand() * 4);
-      traced = head === tracedHeads[layer];
-      x = (head - 1.5) * 0.31 + (rand() - 0.5) * 0.19;
-      z = (rand() - 0.5) * 0.45;
-      y = h + 0.088 + (rand() - 0.5) * 0.095;
-      const edge = rand();
-      if (edge < 0.38) z = Math.sign(z) * 0.225;
-      else if (edge < 0.75) y = h + 0.135;
-      if (edge < 0.22 || edge > 0.85)
-        x = (head - 1.5) * 0.31 + Math.sign(x - (head - 1.5) * 0.31) * 0.095;
-    } else if (style < 0.77) {
-      x = (rand() - 0.5) * 1.38;
-      z = (rand() - 0.5) * 0.7;
-      y = h;
-      if (rand() < 0.7) {
-        if (rand() < 0.55) z = Math.sign(z) * 0.35;
-        else x = Math.sign(x) * 0.69;
-      }
-      y += noise() * 0.011;
-    } else if (style < 0.89) {
-      // Feed-forward connections between neighbouring stages.
-      const lane = Math.floor(rand() * 16),
-        t = rand();
-      x = ((lane % 4) - 1.5) * 0.31;
-      z = (Math.floor(lane / 4) - 1.5) * 0.14;
-      y = h + t * (layer === 3 ? 0.14 : 0.37);
-      x += noise() * 0.005;
-      z += noise() * 0.005;
-    } else {
+    const part = rand();
+    let layer = Math.floor(rand() * 4);
+    let head = Math.floor(rand() * 4);
+    let x: number, y: number, z: number, ink: number;
+    if (part < 0.31) {
+      layer = Math.floor(rand() * 3);
+      const featured = part < 0.21;
+      head = featured ? tracedHeads[layer] : (tracedHeads[layer] + 1 + (head % 3)) % 4;
+      const dest = featured ? tracedHeads[layer + 1] : (head + layer + 1) % 4;
       const t = rand(),
-        dir = rand() < 0.5 ? -1 : 1;
-      x = dir * (0.7 + 0.105 * sin(Math.PI * t));
-      z = 0.27;
-      y = h + t * (layer === 3 ? 0.16 : 0.37);
+        bend = t * t * (3 - 2 * t);
+      const center = head + (dest - head) * bend;
+      x = (center - 1.5) * headGap + 0.007 * noise();
+      y = (layer + t - 1.5) * layerGap;
+      z = port + (featured ? 0.22 : -0.14) * sin(Math.PI * t) + 0.008 * noise();
+      // Encode distance along the complete trace in the existing ink channel.
+      ink = featured ? -(0.02 + (0.96 * (layer + t)) / 3) : 0.89;
+    } else {
+      const active = head === tracedHeads[layer];
+      const cx = (head - 1.5) * headGap;
+      y = (layer - 1.5) * layerGap;
+      if (part < 0.58) {
+        // Perimeter plus a round connection pad at the front of each tile.
+        const edge = rand();
+        if (edge < 0.27) {
+          const a = rand() * tau,
+            r = 0.03 * (0.6 + 0.4 * rand());
+          x = cx + r * cos(a);
+          z = port + r * sin(a);
+        } else if (edge < 0.62) {
+          x = cx + (rand() - 0.5) * 0.284;
+          z = rand() < 0.5 ? -port : port;
+        } else {
+          x = cx + (rand() < 0.5 ? -0.142 : 0.142);
+          z = (2 * rand() - 1) * port;
+        }
+        ink = active ? 0.11 : 0.64;
+      } else if (part < 0.95) {
+        // Sample cells on and below the diagonal; a few carry more weight.
+        const row = Math.floor(rand() * 5);
+        const col = Math.floor(rand() * (row + 1));
+        x = cx + (col - 2 + (rand() - 0.5) * 0.72) * 0.052;
+        z = (row - 2 + (rand() - 0.5) * 0.72) * 0.065;
+        const strong = col === row || (col + head + layer) % 4 === 0;
+        ink = active ? (strong ? 0.09 : 0.36) : strong ? 0.56 : 0.92;
+      } else {
+        // A quiet backplane groups the four heads in each layer.
+        x = (rand() - 0.5) * 1.45;
+        z = -0.22;
+        ink = 0.81;
+      }
+      y += 0.006 * noise();
     }
     return [
-      0.87 * x - 0.64 * z,
-      0.9 * y + 0.28 * x + 0.36 * z,
-      0.3 * x + 0.55 * z,
-      traced ? 0.08 : 0.62 + layer * 0.08 + 0.04 * rand(),
+      0.946 * x + 0.323 * z,
+      0.134 * x + 0.91 * y - 0.393 * z,
+      -0.293 * x + 0.416 * y + 0.861 * z,
+      ink,
     ];
   }
   const generators = [galaxy, battery, photovoltaic, lattice, architecture];

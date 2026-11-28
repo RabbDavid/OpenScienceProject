@@ -1,7 +1,7 @@
 precision highp float;
 
 uniform float weights[5], time, scatter, ratio, strength, pixelsPerUnit;
-uniform vec2 scale, cursor, viewport;
+uniform vec2 scale, cursor, wake, viewport;
 uniform mat4 viewRotation;
 in vec4 position, battery, solar, lattice, model;
 flat out vec4 ink;
@@ -24,27 +24,57 @@ void main() {
   vec3 galaxy = position.xyz;
   if (weights[0] > 0.) {
     // Orbit in the galaxy's own disk before inclining it toward the observer.
-    float spin = time * (.055 + .045 / (.35 + length(galaxy.xy)));
+    float spin = .086 * time + .37 * sin(.23 * time - 2.8 * length(galaxy.xy));
     galaxy.xy = turn(spin) * galaxy.xy;
     galaxy.yz = mat2(.50, .866, -.866, .50) * galaxy.yz;
     galaxy.xy = turn(.34) * galaxy.xy;
   }
-  vec4 samplePoint = vec4(galaxy, position.w) * weights[0] + battery * weights[1]
-                   + solar * weights[2] + lattice * weights[3] + model * weights[4];
+  vec4 w = vec4(weights[0], weights[1], weights[2], weights[3]);
+  float modelWeight = weights[4];
+  if (scatter > .0001) {
+    // Offset the handover across broad spatial bands. Neighboring grains leave
+    // together, so the outgoing edges can coexist with the arriving form.
+    float band = 3.6 * position.x - 3.1 * position.y + .5 * sin(5. * position.y) + .22 * phase;
+    vec2 wave = vec2(cos(band), sin(band));
+    w *= 1. + .84 * (wave.x * vec4(1., -.809, .309, .309)
+                  + wave.y * vec4(0., .588, -.951, .951));
+    modelWeight *= 1. + .84 * dot(wave, vec2(-.809, -.588));
+    float sum = dot(w, vec4(1.)) + modelWeight;
+    w /= sum;
+    modelWeight /= sum;
+  }
+  vec4 modelSample = vec4(model.xyz, model.w < 0. ? .18 : model.w);
+  vec4 cellSample = vec4(battery.xyz, battery.w < 0. ? .71 : battery.w);
+  vec4 samplePoint = vec4(galaxy, position.w) * w.x + cellSample * w.y
+                   + solar * w.z + lattice * w.w + modelSample * modelWeight;
   // Allow for the projected corners of the taller lattice and transformer at oblique angles.
   float framing = dot(vec4(weights[0], weights[1], weights[2], weights[3]), vec4(.91, .97, .94, .84)) + .81 * weights[4];
   vec3 p = samplePoint.xyz * framing;
   // Carry related particles along curved paths while the two shapes interpenetrate.
-  float curl = scatter * (.65 + .35 * sin(p.y * 3.8));
-  p.xz = turn(curl) * p.xz;
-  p.xy += scatter * vec2(.17 * sin(4. * p.y + 4. * phase), .18 * cos(3. * p.x + 4. * phase));
-  p.z += scatter * (.49 * (grain - .5) + .18 * sin(5. * p.y));
+  if (scatter > .0001) {
+    float curl = scatter * (.40 + .42 * sin(p.y * 3.8));
+    p.xz = turn(curl) * p.xz;
+    float loose = .025 + .23 * smoothstep(.77, .99, phase);
+    p.xy += scatter * (vec2(.13 * sin(4. * p.y), .12 * cos(3. * p.x))
+           + loose * vec2(sin(6.283 * grain), cos(6.283 * grain)));
+    p.z += scatter * (loose * (2. * grain - 1.) + .21 * sin(5. * p.y));
+  }
 
   vec3 gold = vec3(.98, .80, .53), pearl = vec3(.78, .89, .78), blue = vec3(.40, .75, .81);
   vec3 color = mix(gold, pearl, smoothstep(.09, .54, samplePoint.w));
   color = mix(color, blue, smoothstep(.46, .95, samplePoint.w));
-  float alpha = (.28 + .50 * grain) * (1. - .32 * weights[4] * step(.6, model.w));
+  float copper = w.y * (1. - smoothstep(.18, .29, abs(battery.w)));
+  color = mix(color, vec3(.99, .64, .37), copper);
+  float alpha = (.28 + .50 * grain) * (1. - .42 * modelWeight * smoothstep(.65, .92, model.w));
+  if (battery.w < 0.) alpha *= 1. - w.y * (.70 + .26 * battery.w);
   float radius = .75 + .57 * phase * phase;
+  if (modelWeight > 0. && model.w < 0.) {
+    float distanceAlong = (-model.w - .02) / .96;
+    float distanceToPulse = abs(fract(distanceAlong - time * .26 + .5) - .5);
+    float signal = modelWeight * (1. - smoothstep(.018, .11, distanceToPulse));
+    color = mix(color, vec3(1., .94, .74), signal);
+    radius += .55 * signal;
+  }
 
   if (gl_VertexID % 37 == 0) {
     float a = 6.283 * phase + .048 * time;
@@ -70,10 +100,16 @@ void main() {
   vec2 projected = eye.xy * perspective;
   // Keep local displacement in CSS pixels, independently of the camera orbit.
   vec2 delta = projected - cursor;
-  float influence = (1. - smoothstep(2., 22., length(delta) * pixelsPerUnit)) * strength;
-  vec2 radial = delta * inversesqrt(dot(delta, delta) + .0007);
+  // The short wake points opposite the last stroke. It shrinks to a single
+  // point when the mouse rests and never needs a particle simulation texture.
+  float along = clamp(-dot(delta, wake) / max(dot(wake, wake), .000001), 0., 1.);
+  vec2 normal = delta + along * wake;
+  float influence = (1. - smoothstep(2., 22., length(normal) * pixelsPerUnit))
+                  * (1. - .75 * along) * strength;
+  vec2 radial = normal * inversesqrt(dot(normal, normal) + .00025);
   projected += influence / pixelsPerUnit * (radial * (4. + 2. * phase)
              + vec2(-radial.y, radial.x) * (3. + 1.8 * sin(phase * 11. + time * 1.1)));
+  projected += .36 * influence * wake;
 
   vec2 clip = projected * scale;
   gl_Position = vec4(clip, 0., 1.);
@@ -81,5 +117,6 @@ void main() {
   radiusPx = max(.84, radius * ratio * perspective);
   // Padding lets edge pixels receive partial coverage as the center crosses the pixel grid.
   gl_PointSize = ceil(2. * radiusPx + 2.);
-  ink = vec4(color * (.94 + .12 * eye.z), alpha);
+  float relief = (.65 * w.w + .29 * w.y) * (1. - smoothstep(-.62, .38, eye.z));
+  ink = vec4(color * (.94 + .12 * eye.z - .16 * relief), alpha * (1. - .69 * relief));
 }

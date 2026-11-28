@@ -32,6 +32,7 @@ export function createParticleView(
     weights: { value: weights },
     scale: { value: new Vector2() },
     cursor: { value: new Vector2(3, 3) },
+    wake: { value: new Vector2() },
     viewport: { value: new Vector2() },
     viewRotation: { value: new Matrix4() },
     ratio: { value: 1 },
@@ -60,9 +61,13 @@ export function createParticleView(
   uniforms.ratio.value = ratio;
   const look = new Vector2(),
     lookTarget = new Vector2(),
-    lensTarget = new Vector2(3, 3);
+    lensTarget = new Vector2(3, 3),
+    wakeTail = new Vector2(3, 3),
+    pointer = new Vector2();
   const angles = new Euler(0, 0, 0, 'YXZ');
   let lensActive = false,
+    pointerInside = false,
+    pointerDirty = false,
     visible = false,
     paused = false,
     ready = false,
@@ -92,6 +97,7 @@ export function createParticleView(
     renderer.getDrawingBufferSize(uniforms.viewport.value);
     uniforms.scale.value.set((2 * pixels) / width, (2 * pixels) / height);
     uniforms.pixelsPerUnit.value = pixels;
+    pointerDirty = pointerInside;
     if (ready && visible && !document.hidden) draw();
   }
   function morph(dt: number) {
@@ -137,6 +143,7 @@ export function createParticleView(
       clock += dt;
       uniforms.time.value = clock;
       morph(dt);
+      if (pointerDirty) projectPointer();
       const follow = 1 - Math.exp(-8 * dt);
       look.lerp(lookTarget, follow);
       angles.set(
@@ -147,6 +154,10 @@ export function createParticleView(
       );
       uniforms.viewRotation.value.makeRotationFromEuler(angles);
       uniforms.cursor.value.lerp(lensTarget, 1 - Math.exp(-16 * dt));
+      wakeTail.lerp(uniforms.cursor.value, 1 - Math.exp(-10 * dt));
+      uniforms.wake.value
+        .subVectors(uniforms.cursor.value, wakeTail)
+        .clampLength(0, 34 / uniforms.pixelsPerUnit.value);
       uniforms.strength.value +=
         (Number(lensActive) - uniforms.strength.value) * (1 - Math.exp(-12 * dt));
       adapt(elapsed, dt);
@@ -178,27 +189,36 @@ export function createParticleView(
       sync();
     }
   }
-  function move(event: PointerEvent) {
-    if (paused || event.pointerType === 'touch' || !visible) return;
+  function projectPointer() {
+    pointerDirty = false;
     const bounds = hero.getBoundingClientRect(),
       plate = canvas.getBoundingClientRect();
     if (!bounds.width || !plate.width) return;
     lookTarget
       .set(
-        (2 * (event.clientX - bounds.left)) / bounds.width - 1,
-        1 - (2 * (event.clientY - bounds.top)) / bounds.height,
+        (2 * (pointer.x - bounds.left)) / bounds.width - 1,
+        1 - (2 * (pointer.y - bounds.top)) / bounds.height,
       )
       .clampScalar(-1, 1);
-    const x = (2 * (event.clientX - plate.left)) / plate.width - 1,
-      y = 1 - (2 * (event.clientY - plate.top)) / plate.height;
+    const x = (2 * (pointer.x - plate.left)) / plate.width - 1,
+      y = 1 - (2 * (pointer.y - plate.top)) / plate.height;
     const inside = Math.abs(x) <= 1 && Math.abs(y) <= 1;
     if (inside) {
       lensTarget.set(x / uniforms.scale.value.x, y / uniforms.scale.value.y);
-      if (!lensActive && uniforms.strength.value < 0.02) uniforms.cursor.value.copy(lensTarget);
+      if (!lensActive && uniforms.strength.value < 0.02) {
+        uniforms.cursor.value.copy(lensTarget);
+        wakeTail.copy(lensTarget);
+      }
     }
     lensActive = inside;
   }
+  function move(event: PointerEvent) {
+    if (paused || event.pointerType === 'touch' || !visible) return;
+    pointer.set(event.clientX, event.clientY);
+    pointerInside = pointerDirty = true;
+  }
   function leave() {
+    pointerInside = pointerDirty = false;
     lensActive = false;
     lookTarget.set(0, 0);
   }
