@@ -6,8 +6,14 @@ from scipy.optimize import least_squares, brentq
 from pathlib import Path
 from research import nonphantom, observables, null_mode, bg, y, L
 
-mat=np.loadtxt(Path(__file__).with_name('union3_matrix.txt'))
-zs=mat[0,1:]; mu=mat[1:,0]; P=mat[1:,1:]
+import os
+version=os.environ.get('UNION_VERSION','3')
+if version not in ('3','31'): raise ValueError('UNION_VERSION must be 3 or 31')
+mat=np.loadtxt(Path(__file__).with_name('union'+version+'_matrix.txt'))
+zs=mat[0,1:]; mu=mat[1:,0].copy(); P=mat[1:,1:]
+if version=='31':
+    # Released residuals relative to flat LCDM Om=.3; overall scale is profiled out.
+    mu+=5*np.log10((1+zs)*np.array([quad(lambda zz:1/np.sqrt(.3*(1+zz)**3+.7),0,z)[0] for z in zs]))
 np.testing.assert_allclose(P,P.T,atol=1e-8)
 R=cholesky(P,lower=False); one=np.ones(len(mu)); rone=R@one
 xs=np.log1p(zs)
