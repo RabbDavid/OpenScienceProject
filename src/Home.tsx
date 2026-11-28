@@ -9,13 +9,12 @@ import {
   GitBranch,
 } from 'lucide-react';
 import type { Contribution, Field, Paper, Snapshot, Task } from '../shared/types.ts';
-import { Atlas } from './AtlasView.tsx';
+import { ScientificParticleHero } from './ScientificParticleHero.tsx';
 import { api, dateLabel, prettyKind, prettyOrigin, byCitations, citationLabel } from './api.ts';
 import type { RecordPage } from '../shared/records.ts';
 import { CopyButton, fieldIcon } from './components.tsx';
 import { ContextDemo } from './ContextDemo.tsx';
 import { PixelGarden } from './PixelGarden.tsx';
-import { HeroEdge } from './HeroEdge.tsx';
 import { agentInstruction, PUBLIC_SITE_ORIGIN } from './site.ts';
 import './HomeEnhancements.css';
 
@@ -64,14 +63,7 @@ export function Home({
   return (
     <div className="overview">
       <section className="ov-scene" aria-label="Research community overview">
-        <Atlas
-          embedded
-          immersive
-          data={data}
-          onTask={onTask}
-          onField={onField}
-          onContribution={onContribution}
-        >
+        <ScientificParticleHero fields={data.fields}>
           <div className="ov-intro">
             <h1>
               Science we can
@@ -99,8 +91,7 @@ export function Home({
               <PixelGarden />
             </div>
           </div>
-        </Atlas>
-        <HeroEdge fields={data.fields} />
+        </ScientificParticleHero>
         <div className="ov-scene-foot theme-dark">
           <p>
             <strong>{data.papers.length}</strong> published papers <span>·</span>{' '}
