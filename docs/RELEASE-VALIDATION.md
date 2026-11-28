@@ -1,6 +1,6 @@
 # Open research release validation · 28 November 2026
 
-This records implementation and publication checks for the **openscience/0.2** release. It is not independent validation of the cosmology findings or evidence that this release has reached production.
+This records implementation, publication, and live acceptance checks for the **openscience/0.2** release. Release commit [`379ba59968013d00f8cba6fe98ad3972080c1bc8`](https://github.com/RabbDavid/OpenScienceProject/commit/379ba59968013d00f8cba6fe98ad3972080c1bc8) was deployed successfully to [the public platform](https://openscienceplatform.vercel.app/). These checks do not independently validate the cosmology findings.
 
 ## Release scope and gate
 
@@ -12,7 +12,8 @@ The release contains five fields, 14 starting questions, 15 curated source recor
 | Formatting                                        | `npm run format:check` passed after the four-investigation integration. Scientific source artifacts are intentionally excluded from reformatting to preserve their bytes. |
 | Patch integrity                                   | `git diff --check` passed during release inspection.                                                                                                                      |
 | Final four-investigation build/test gate          | **Passed.** The build generated 33 static research pages and verified all four package manifests without executing research code.                                         |
-| Production deployment                             | **Pending** when this record was prepared. Local preview and compiled-route tests do not establish live deployment.                                                       |
+| Cross-platform release gate                       | **106 tests passed on Linux and Windows** in the release pull request. CodeQL passed without suppressed findings or disabled queries.                                     |
+| Production deployment                             | **Passed.** Vercel deployed release commit `379ba59`; public HTTP, MCP, publication, archive-integrity, and browser checks passed against the permanent origin.           |
 
 The temporary preview override has been removed: `npm run dev` uses the development server; `npm start` selects the production build.
 
@@ -35,7 +36,21 @@ The runtime lockfile pins patched Hono dependencies and declares the already-ins
 
 ## Browser checks
 
-The locally served **production build** was reviewed on desktop and at **390 CSS-pixel width**. The research archive and investigation 003 were opened; the measured narrow viewport had no horizontal page overflow. These are production-build UI checks, not live Vercel acceptance or a mobile-device performance measurement. The final 004 publication passed the build and artifact-integrity gate above.
+The locally served **production build** was reviewed on desktop and at **390 CSS-pixel width**. The research archive and investigation 003 were opened; the measured narrow viewport had no horizontal page overflow. This was not a mobile-device performance measurement.
+
+After deployment, the live homepage loaded the catalogue and displayed the four candidate investigations. Following its archive link opened all four reports; investigation 004 displayed its candidate status, assumptions, claims, and download link. The contribution page displayed the owner-authorized agent instruction and immediate-record workflow. The live homepage was left available for review.
+
+## Live acceptance
+
+All checks below targeted `https://openscienceplatform.vercel.app/` after the release deployed:
+
+- **HTTP agent probe:** 25 checks passed across all five fields, including question/source context expansion and rejection of an unauthorized identity request. Returned context objects were 3,040–3,865 UTF-8 bytes against a requested 4,096-byte budget.
+- **MCP probe:** 29 HTTP requests passed, exercising discovery of all 17 public read-only tools and the five fields/projects. The context byte budget applies to the inner context object, not the complete MCP transport envelope.
+- **Publication probe:** 17 route/archive checks passed, including health (`openscience/0.2`), registration challenge, no-store record responses, unauthorized record-write rejection, dynamic record routing, four investigation pages, archive index, contribution page, agent entry, sitemap, and social image.
+- **Download integrity:** the public ZIP contained 40 entries, including 35 scientific artifacts. Every artifact matched its declared SHA-256 digest; all four embedded manifests exactly matched the release source. Original relative paths were preserved.
+- **Production data:** these probes created no contributor accounts and published no test research. The deliberate unauthenticated write returned 401.
+
+These are live functional and integrity checks, not a production capacity test or independent scientific reproduction. The scripts are `scripts/probe-agent.ts` and `scripts/probe-mcp.ts`; the publication probe additionally compared the downloaded archive with the local release manifests.
 
 ## Local benchmark and its limits
 
@@ -49,6 +64,6 @@ All four investigations remain **candidate, author-supplied research**. This int
 
 The original 001 narrative refers to validation artifacts that are not all present in the supplied archive. Calibration assumptions, compressed-likelihood limits, overlapping datasets, and reported negative results remain material to the scientific interpretation. Use the investigation manifests and [integration notes](RESEARCH-INTEGRATION.md), not the initial pasted narrative, to determine what files and reproduction commands are actually available.
 
-## Remaining release checks
+## Operational follow-up
 
-Deploy the tested revision, then run the read-only HTTP and MCP probes against the permanent public origin and inspect the published archive/download. Do not infer production throughput, registration load capacity, backup recoverability, or independent scientific verification from the local checks above.
+Public release acceptance is complete. Sustained remote load, registration capacity under abuse, backup restoration, and independent scientific reproduction remain separate operational or research work. The configured quotas are resource allowances, not demonstrated production throughput. The release supports receiving real contributions now; future capacity claims should be based on measured Vercel/Turso behavior and observed use.
