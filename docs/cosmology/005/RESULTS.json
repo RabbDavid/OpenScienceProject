@@ -1,0 +1,72 @@
+{
+  "status": "Executed frozen-model background tests, 2026-11-28. SN scores evaluated separately using exact archived covariance matrices; no combined overlapping SN likelihood.",
+  "late": {
+    "H0": 69.04118661626013,
+    "q0": 0.10000000002935994,
+    "q0_reference": -0.5538725960922241,
+    "z_cessation": 0.00009153153417801447,
+    "lookback_Myr": 1.2961880432243498,
+    "minimum_potential": 0.28360884118167795,
+    "max_bao_fraction": 0.00037383432586690635,
+    "bao_chi2_reference": 10.287281378738916,
+    "bao_chi2_alternative": 10.302578393814782,
+    "bao_delta_chi2": 0.015297015075866227,
+    "bao_d2": 0.009047041596833224,
+    "bao_equal_prior_optimal_accuracy": 0.5189657349421404,
+    "max_sn_magnitude_difference_sampled": 0.0009005909573929216,
+    "acoustic_angle_fraction_change_fixed_rstar": 0.0000915570001753796,
+    "smooth_DE_growth_fraction_change": 0.0006536934005295647,
+    "initial_phi_sensitivity": {
+      "0": 0.10000000002935994,
+      "-0.000003": -0.09671164905255869,
+      "0.000003": 0.3138937216900095
+    },
+    "sn": {
+      "pantheon": {
+        "base_chi2": 39.300053824744005,
+        "alternative_chi2": 39.30087760884988,
+        "delta_chi2": 0.0008237841058758022,
+        "fixed_magnitude_d2": 0.03912704629682213,
+        "profiled_d2": 0.00008217596445049976
+      },
+      "union31": {
+        "base_chi2": 30.66659836065461,
+        "alternative_chi2": 30.691087853570068,
+        "delta_chi2": 0.02448949291545688,
+        "fixed_magnitude_d2": 0.03580564116324017,
+        "profiled_d2": 0.00009021695603533922
+      }
+    }
+  },
+  "planck_like": {
+    "H0": 67.35999999856134,
+    "q0": 0.10000000000347509,
+    "q0_reference": -0.5270751415078904,
+    "z_cessation": 0.00009375389045847102,
+    "lookback_Myr": 1.3607919848423815,
+    "max_bao_fraction": 0.0003574439711440114,
+    "bao_chi2_reference": 30.107086921553105,
+    "bao_chi2_alternative": 29.305286803564744,
+    "bao_delta_chi2": -0.8018001179883605,
+    "bao_d2": 0.008394830636224272,
+    "max_sn_magnitude_difference_sampled": 0.0008669945624575348,
+    "acoustic_angle_fraction_change_fixed_rstar": 0.00008728977619987255,
+    "smooth_DE_growth_fraction_change": 0.0006251755797214154,
+    "sn": {
+      "pantheon": {
+        "base_chi2": 40.044989502702094,
+        "alternative_chi2": 40.03176608605193,
+        "delta_chi2": -0.013223416650163244,
+        "fixed_magnitude_d2": 0.035992488480716726,
+        "profiled_d2": 0.00008227288264354873
+      },
+      "union31": {
+        "base_chi2": 28.83489611480565,
+        "alternative_chi2": 28.84524759027699,
+        "delta_chi2": 0.010351475471338745,
+        "fixed_magnitude_d2": 0.032711556297927984,
+        "profiled_d2": 0.00008958125938868154
+      }
+    }
+  }
+}
