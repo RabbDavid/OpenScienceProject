@@ -12,6 +12,10 @@ Four fields are open: **battery longevity, public solar data, materials science,
 
 ![Knowledge map of the published literature](docs/images/atlas-map.jpg)
 
+## Cosmology research archive
+
+[Project PROMETHEUS](docs/cosmology/README.md) contains reproducible cosmology research notes, observational data provenance, and Python analyses of DESI DR2, Union3 and Union3.1. The archive is exploratory and awaits independent curator review; it does not add accepted findings to the platform database. The companion research repository is [RabbDavid/Cosmology](https://github.com/RabbDavid/Cosmology).
+
 ## Run it
 
 Requires **Node.js 24+**. Uses Node's built-in SQLite module, which Node 24 still labels experimental.
