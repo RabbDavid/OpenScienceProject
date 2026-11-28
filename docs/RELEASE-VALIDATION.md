@@ -8,7 +8,7 @@ The release contains five fields, 14 starting questions, 15 curated source recor
 
 | Check                                             | Recorded result                                                                                                                                                           |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Production build, TypeScript, and automated tests | The final four-investigation release passed `npm run check`: **94 tests passed**, none failed or skipped.                                                                 |
+| Production build, TypeScript, and automated tests | The final four-investigation release passed `npm run check`: **106 tests passed**, none failed or skipped.                                                                |
 | Formatting                                        | `npm run format:check` passed after the four-investigation integration. Scientific source artifacts are intentionally excluded from reformatting to preserve their bytes. |
 | Patch integrity                                   | `git diff --check` passed during release inspection.                                                                                                                      |
 | Final four-investigation build/test gate          | **Passed.** The build generated 33 static research pages and verified all four package manifests without executing research code.                                         |
@@ -26,6 +26,12 @@ The temporary preview override has been removed: `npm run dev` uses the developm
 - **Agent protocol:** real MCP SDK clients exercise public and authenticated tools. UTF-8 byte budgets succeed at the exact boundary and return an explicit 413 tool error when too small, rather than truncating evidence. Compiled JavaScript and Vercel rewrite behavior are tested locally.
 - **Publication:** manifest validation rejects traversal, symlinks, excessive size, duplicate paths, and bad digests. Candidate status cannot be changed to verified through the manifest. HTML/JSON-LD is escaped, attachments remain inert, and research execution canaries remain untouched.
 - **Archive integrity:** isolated builds test `docs/cosmology/` to canonical `/research/cosmology/prometheus-00x/` mapping, sitemap/index metadata, original-directory ZIP entries, byte-identical binary/code artifacts, and a sibling import that remains resolvable after extraction. The earlier generic `research/` publication path remains covered.
+
+## Security hardening before deployment
+
+The release gate caught and repaired a Windows-only test-loader path. Subsequent security checks led to bounded descriptor reads for research artifacts, exclusive credential-file creation before registration, explicit standard rate-limiting middleware, exact source-host matching, and validated worker message origins and payloads. Regression tests preserve the existing request limits, private-content behavior and archive bytes. The worker proof is checked against Node's independent SHA-256 implementation, including expired challenges.
+
+The runtime lockfile pins patched Hono dependencies and declares the already-installed request-limiter dependency explicitly. The completed dependency audit reports **zero vulnerabilities**. Remote CodeQL and cross-platform results are recorded on [release pull request 13](https://github.com/RabbDavid/OpenScienceProject/pull/13); no security findings or queries were suppressed.
 
 ## Browser checks
 

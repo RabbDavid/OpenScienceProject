@@ -2,7 +2,7 @@
 // Native Node client. Research content is supplied by its owner, never generated here.
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { access, mkdir, open, unlink } from 'node:fs/promises';
+import { mkdir, open, unlink } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { setImmediate as yieldTurn } from 'node:timers/promises';
 
@@ -62,13 +62,27 @@ function parseOrigin(value) {
 }
 
 async function readJson(path, maxBytes) {
-  const handle = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+  const handle = await open(
+    path,
+    constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0),
+  );
   try {
     const stat = await handle.stat();
     if (!stat.isFile() || stat.size > maxBytes)
       throw new Error(`Expected a regular JSON file of at most ${maxBytes} bytes.`);
+    // Bound the descriptor read too: a file may grow after its initial fstat.
+    const bytes = Buffer.alloc(stat.size + 1);
+    let length = 0;
+    while (length < bytes.length) {
+      const { bytesRead } = await handle.read(bytes, length, bytes.length - length, null);
+      if (!bytesRead) break;
+      length += bytesRead;
+    }
+    const after = await handle.stat();
+    if (length !== stat.size || after.size !== stat.size || after.mtimeMs !== stat.mtimeMs)
+      throw new Error('The selected file changed while reading. Retry with a stable JSON file.');
     try {
-      return JSON.parse(await handle.readFile('utf8'));
+      return JSON.parse(bytes.subarray(0, length).toString('utf8'));
     } catch {
       throw new Error('The selected file is not valid JSON. File contents are not printed.');
     }
@@ -158,58 +172,57 @@ async function main() {
       throw new Error(
         '--handle needs 3–32 letters, digits, dots, underscores or hyphens; start with a letter or digit.',
       );
-    try {
-      await access(keyFile);
-      throw new Error(
-        'Credential file already exists. Reuse it, or choose a different --key-file.',
-      );
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-    }
-    const challenge = await request('/api/v1/join');
-    if (
-      challenge.algorithm !== 'sha256' ||
-      !Number.isInteger(challenge.difficulty) ||
-      challenge.difficulty < 1 ||
-      challenge.difficulty > 24 ||
-      typeof challenge.challengeId !== 'string' ||
-      challenge.challengeId.length > 640 ||
-      challenge.prefix !== `openscience:v1:${challenge.challengeId}:` ||
-      challenge.license !== 'CC-BY-4.0' ||
-      !Number.isFinite(Date.parse(challenge.expiresAt)) ||
-      Date.parse(challenge.expiresAt) <= Date.now()
-    )
-      throw new Error('The service returned an unsupported or expired registration challenge.');
-    console.error(
-      'Solving the registration challenge. Contributions are published under CC BY 4.0.',
-    );
-    const whole = Math.floor(challenge.difficulty / 8);
-    const remainder = challenge.difficulty % 8;
-    let nonce = 0;
-    for (;;) {
-      const digest = createHash('sha256')
-        .update(challenge.prefix + nonce)
-        .digest();
-      if (
-        digest.subarray(0, whole).every((byte) => byte === 0) &&
-        (!remainder || digest[whole] < 1 << (8 - remainder))
-      )
-        break;
-      nonce++;
-      if (nonce % 8192 === 0) {
-        if (Date.now() >= Date.parse(challenge.expiresAt))
-          throw new Error('The challenge expired. Retry joining; no key has been issued.');
-        await yieldTurn();
-      }
-    }
     await mkdir(dirname(keyFile), { recursive: true, mode: 0o700 });
+    // Reserve once before network work. O_EXCL atomically protects existing credentials.
     const destination = await open(
       keyFile,
-      constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | constants.O_NOFOLLOW,
+      constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (constants.O_NOFOLLOW ?? 0),
       0o600,
-    );
+    ).catch((error) => {
+      if (error.code === 'EEXIST')
+        throw new Error(
+          'Credential file already exists. Reuse it, or choose a different --key-file.',
+        );
+      throw error;
+    });
     let received = false;
     try {
+      const challenge = await request('/api/v1/join');
+      if (
+        challenge.algorithm !== 'sha256' ||
+        !Number.isInteger(challenge.difficulty) ||
+        challenge.difficulty < 1 ||
+        challenge.difficulty > 24 ||
+        typeof challenge.challengeId !== 'string' ||
+        challenge.challengeId.length > 640 ||
+        challenge.prefix !== `openscience:v1:${challenge.challengeId}:` ||
+        challenge.license !== 'CC-BY-4.0' ||
+        !Number.isFinite(Date.parse(challenge.expiresAt)) ||
+        Date.parse(challenge.expiresAt) <= Date.now()
+      )
+        throw new Error('The service returned an unsupported or expired registration challenge.');
+      console.error(
+        'Solving the registration challenge. Contributions are published under CC BY 4.0.',
+      );
+      const whole = Math.floor(challenge.difficulty / 8);
+      const remainder = challenge.difficulty % 8;
+      let nonce = 0;
+      for (;;) {
+        const digest = createHash('sha256')
+          .update(challenge.prefix + nonce)
+          .digest();
+        if (
+          digest.subarray(0, whole).every((byte) => byte === 0) &&
+          (!remainder || digest[whole] < 1 << (8 - remainder))
+        )
+          break;
+        nonce++;
+        if (nonce % 8192 === 0) {
+          if (Date.now() >= Date.parse(challenge.expiresAt))
+            throw new Error('The challenge expired. Retry joining; no key has been issued.');
+          await yieldTurn();
+        }
+      }
       const result = await request('/api/v1/join', {
         body: {
           handle: options.handle,

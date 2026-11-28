@@ -1,12 +1,13 @@
 import { discoveryManifest } from './manifest.ts';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import helmet from 'helmet';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 import { z } from 'zod';
 import { fields, literature, papers, sources, skills, policy } from './catalog.ts';
 import { ApiError, Store, hash, type Identity } from './store.ts';
 import { contextPacket } from './context.ts';
 import { publicEventFilter } from './store.ts';
-import { requestAdmission } from './admission.ts';
+import { boundedRequestStore, limitedRequestPath, requestAdmission } from './admission.ts';
 import { paperMatches } from '../shared/literature.ts';
 import type { Contribution } from '../shared/types.ts';
 import { handleResearchMcp } from './mcp.ts';
@@ -103,7 +104,28 @@ export function createApp(
   );
   // Vite's development static middleware can serve ignored workspace files. Keep operator
   // storage out of every HTTP surface, including /@fs/, encoded paths and raw-file queries.
-  app.use(requestAdmission(options.requestLimit));
+  app.use(
+    rateLimit({
+      windowMs: 60_000,
+      limit: options.requestLimit ?? 120,
+      legacyHeaders: false,
+      standardHeaders: false,
+      store: boundedRequestStore(),
+      // Preserve the verified proxy policy and exact visitor addresses; the store bounds
+      // cardinality even when clients rotate addresses inside an IPv6 allocation.
+      keyGenerator: (req) => ipKeyGenerator(clientIp(req), false),
+      skip: (req) => !limitedRequestPath(req.path),
+      handler: (_req, _res, next) =>
+        next(
+          new ApiError(
+            429,
+            'request_rate_limited',
+            'Request limit reached for this visitor on this service instance. Retry in one minute.',
+          ),
+        ),
+    }),
+  );
+  app.use(requestAdmission());
   app.use((req, _res, next) => {
     let path: string;
     try {

@@ -447,18 +447,17 @@ export const literature: Literature = JSON.parse(
 export const papers = [...literature.papers];
 for (const source of cosmologySources.filter((source) => source.kind === 'paper')) {
   if (papers.some((paper) => paper.url === source.url)) continue;
+  const arxiv = new URL(source.url).hostname === 'arxiv.org';
   papers.push({
     id: `primary-${source.id}`,
     fieldId: 'cosmology',
     title: source.title,
     authors: source.authors,
     year: source.year,
-    venue: source.url.includes('arxiv.org')
-      ? 'arXiv'
-      : 'Monthly Notices of the Royal Astronomical Society',
+    venue: arxiv ? 'arXiv' : 'Monthly Notices of the Royal Astronomical Society',
     doi: source.id === 'sutherland-speed-trap' ? '10.1111/j.1365-2966.2011.20176.x' : null,
     url: source.url,
-    openAccess: source.url.includes('arxiv.org'),
+    openAccess: arxiv,
     citedBy: null,
     metadataSource: source.url,
     referenceSource: 'Bibliography edges have not been collected.',

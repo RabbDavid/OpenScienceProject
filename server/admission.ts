@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
+import type { Store as RateLimitStore } from 'express-rate-limit';
 import { ApiError } from './store.ts';
-import { clientIp } from './client-ip.ts';
 
 const queries: Record<string, readonly string[]> = {
   '/api/v1/skills': ['ids'],
@@ -13,44 +13,67 @@ const queries: Record<string, readonly string[]> = {
   '/api/v1/records': ['task', 'field', 'limit', 'cursor'],
 };
 
-/** Cheap process-local admission before authentication, body parsing and database work.
- * This does not protect function-invocation/CDN quotas and is not a distributed limiter. */
-export function requestAdmission(limit = 120): RequestHandler {
-  let resetAt = Date.now() + 60_000;
+export function limitedRequestPath(value: string) {
+  const path = value.toLowerCase().replace(/\/+$/, '') || '/';
+  return (
+    path !== '/api/health' &&
+    (path === '/api' ||
+      path.startsWith('/api/') ||
+      path.startsWith('/records/') ||
+      path === '/.well-known/openscience.json')
+  );
+}
+
+/** Fixed process-local window with bounded memory, including unfamiliar-client floods.
+ * Persistent research budgets remain separate; this does not limit CDN invocations. */
+export function boundedRequestStore(clock = Date.now): RateLimitStore {
+  let windowMs = 60_000;
+  let resetAt = clock() + windowMs;
   const counts = new Map<string, number>();
+  const refresh = () => {
+    if (clock() >= resetAt) {
+      counts.clear();
+      resetAt = clock() + windowMs;
+    }
+  };
+  const bucket = (client: string) =>
+    counts.has(client) || counts.size < 10_000 ? client : 'overflow';
+  return {
+    localKeys: true,
+    init(options) {
+      windowMs = options.windowMs;
+      resetAt = clock() + windowMs;
+      counts.clear();
+    },
+    increment(client) {
+      refresh();
+      const key = bucket(client);
+      const totalHits = (counts.get(key) ?? 0) + 1;
+      counts.set(key, totalHits);
+      return { totalHits, resetTime: new Date(resetAt) };
+    },
+    decrement(client) {
+      refresh();
+      const key = bucket(client);
+      if (counts.has(key)) counts.set(key, Math.max(0, counts.get(key)! - 1));
+    },
+    resetKey(client) {
+      refresh();
+      counts.delete(bucket(client));
+    },
+    resetAll() {
+      counts.clear();
+      resetAt = clock() + windowMs;
+    },
+  };
+}
+
+/** URL/query admission follows the standard limiter, before body parsing or database work. */
+export function requestAdmission(): RequestHandler {
   return (req, _res, next) => {
     const path = req.path.toLowerCase().replace(/\/+$/, '') || '/';
-    if (
-      !(
-        path === '/api' ||
-        path.startsWith('/api/') ||
-        path.startsWith('/records/') ||
-        path === '/.well-known/openscience.json'
-      ) ||
-      path === '/api/health'
-    ) {
+    if (!limitedRequestPath(path)) {
       next();
-      return;
-    }
-    const stamp = Date.now();
-    if (stamp >= resetAt) {
-      counts.clear();
-      resetAt = stamp + 60_000;
-    }
-    // req.ip follows Express's explicitly configured trust-proxy policy.
-    const client = clientIp(req);
-    // Bound memory; once full, unfamiliar clients share an overflow bucket.
-    const key = counts.has(client) || counts.size < 10_000 ? client : 'overflow';
-    const count = (counts.get(key) ?? 0) + 1;
-    counts.set(key, count);
-    if (count > limit) {
-      next(
-        new ApiError(
-          429,
-          'request_rate_limited',
-          'Request limit reached for this visitor on this service instance. Retry in one minute.',
-        ),
-      );
       return;
     }
     if (Buffer.byteLength(req.originalUrl, 'utf8') > 2048) {

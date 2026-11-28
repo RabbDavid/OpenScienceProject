@@ -1,7 +1,18 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { access, mkdir, mkdtemp, rename, rm, symlink, truncate, writeFile } from 'node:fs/promises';
+import fs, {
+  access,
+  appendFile,
+  mkdir,
+  mkdtemp,
+  rename,
+  rm,
+  symlink,
+  truncate,
+  writeFile,
+} from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readResearchPackage } from '../scripts/research-package.ts';
@@ -125,4 +136,67 @@ test('package size and credential bounds are enforced before publication', async
   f.manifest.sources[0]!.url = 'javascript:alert(1)';
   await f.save();
   await assert.rejects(() => readResearchPackage(f.root));
+});
+
+test('descriptor reads accept the exact manifest byte limit and reject nonregular files', async () => {
+  const f = await fixture();
+  const source = JSON.stringify(f.manifest);
+  await writeFile(
+    join(f.root, 'investigation.json'),
+    source + ' '.repeat(65_536 - Buffer.byteLength(source)),
+  );
+  assert.deepEqual((await readResearchPackage(f.root)).investigation, f.manifest);
+  await appendFile(join(f.root, 'investigation.json'), ' ');
+  await assert.rejects(() => readResearchPackage(f.root), /64 KiB/);
+  await f.save();
+
+  await mkdir(join(f.root, 'not-a-file'));
+  f.manifest.artifacts = [{ path: 'not-a-file', kind: 'data', sha256: digest('') }];
+  await f.save();
+  await assert.rejects(() => readResearchPackage(f.root));
+  await rm(join(f.root, 'investigation.json'));
+  await mkdir(join(f.root, 'investigation.json'));
+  await assert.rejects(() => readResearchPackage(f.root));
+});
+
+test('mid-read growth stays bounded, fails closed, and closes the opened descriptor', async (t) => {
+  const f = await fixture();
+  const path = join(f.root, 'changing.txt');
+  const original = 'Original bounded fixture contents.\n';
+  const extra = 'Unexpected growth.\n'.repeat(1000);
+  await writeFile(path, original);
+  // A digest matching the changed bytes must not permit a file that changes during inspection.
+  f.manifest.artifacts = [{ path: 'changing.txt', kind: 'data', sha256: digest(original + extra) }];
+  await f.save();
+  const nativeOpen = fs.open;
+  let observed: Awaited<ReturnType<typeof nativeOpen>> | undefined;
+  let bytesRead = 0;
+  let changed = false;
+  t.mock.method(fs, 'open', async (...args: Parameters<typeof nativeOpen>) => {
+    const handle = await nativeOpen(...args);
+    if (String(args[0]) === path) {
+      observed = handle;
+      const nativeRead = handle.read;
+      t.mock.method(handle, 'read', async (...readArgs: Parameters<typeof nativeRead>) => {
+        const result = await Reflect.apply(nativeRead, handle, readArgs);
+        bytesRead += result.bytesRead;
+        if (!changed) {
+          changed = true;
+          await appendFile(path, extra);
+        }
+        return result;
+      });
+    }
+    return handle;
+  });
+  syncBuiltinESMExports();
+  try {
+    await assert.rejects(() => readResearchPackage(f.root), /changed while reading/);
+    assert.equal(changed, true, 'Mutation occurs at the descriptor read, without timing races');
+    assert.ok(bytesRead <= Buffer.byteLength(original) + 1, 'Never read unbounded appended data');
+    assert.equal(observed?.fd, -1, 'Failure closes the same descriptor that was inspected');
+  } finally {
+    t.mock.restoreAll();
+    syncBuiltinESMExports();
+  }
 });

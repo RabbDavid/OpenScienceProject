@@ -277,3 +277,28 @@ test('research API rejects unsupported query controls and spoofed verification f
     422,
   );
 });
+
+test('request limiter covers research writes and HTML before authentication or body parsing', async () => {
+  const f = await fixture({ requestLimit: 1 });
+  let authentications = 0;
+  const authenticate = f.store.authenticate.bind(f.store);
+  f.store.authenticate = async (key) => {
+    authentications++;
+    return authenticate(key);
+  };
+  assert.equal((await f.request('/api/v1/records?limit=1')).status, 200);
+  for (const [path, body] of [
+    ['/api/v1/records', recordInput()],
+    ['/api/v1/records/moderation', {}],
+    ['/api/v1/records/fixture/reviews', {}],
+    ['/records/fixture', undefined],
+  ] as const) {
+    const response = await f.request(path, f.outsider.key, body);
+    assert.equal(response.status, 429, path);
+    assert.equal(response.headers.get('retry-after'), '60');
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    assert.equal((await response.json()).error.code, 'request_rate_limited');
+  }
+  assert.equal(authentications, 0);
+  assert.equal((await f.request('/api/health')).status, 200);
+});

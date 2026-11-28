@@ -59,10 +59,29 @@ function digest(input: string) {
   }
   return h;
 }
-self.onmessage = (
-  event: MessageEvent<{ prefix: string; difficulty: number; expiresAt: string }>,
-) => {
-  const { prefix, difficulty, expiresAt } = event.data;
+self.onmessage = (event: MessageEvent<unknown>) => {
+  // Dedicated-worker messages normally have an empty origin. If supplied, it must
+  // identify this application's own origin; this is not a window message listener.
+  if (event.origin !== '' && event.origin !== self.location.origin) return;
+  if (!event.data || typeof event.data !== 'object') {
+    self.postMessage({ error: 'The registration challenge is invalid.' });
+    return;
+  }
+  const input = event.data as Record<string, unknown>;
+  if (
+    typeof input.prefix !== 'string' ||
+    typeof input.difficulty !== 'number' ||
+    !Number.isInteger(input.difficulty) ||
+    typeof input.expiresAt !== 'string'
+  ) {
+    self.postMessage({ error: 'The registration challenge is invalid.' });
+    return;
+  }
+  const { prefix, difficulty, expiresAt } = input as {
+    prefix: string;
+    difficulty: number;
+    expiresAt: string;
+  };
   if (difficulty < 1 || difficulty > 24 || prefix.length > 512) {
     self.postMessage({ error: 'The registration challenge is invalid.' });
     return;
@@ -72,18 +91,24 @@ self.onmessage = (
     self.postMessage({ error: 'The registration challenge has an invalid expiry.' });
     return;
   }
+  if (Date.now() >= deadline) {
+    self.postMessage({
+      error: 'The registration challenge has expired. Request a fresh challenge.',
+    });
+    return;
+  }
   for (let n = 0; n < Number.MAX_SAFE_INTEGER; n++) {
-    const nonce = String(n);
-    if (Math.clz32(digest(prefix + nonce)[0]) >= difficulty) {
-      self.postMessage({ nonce });
-      return;
-    }
     if (n % 4096 === 0) {
       if (Date.now() >= deadline) {
         self.postMessage({ error: 'The check timed out. Please try again for a fresh challenge.' });
         return;
       }
       self.postMessage({ attempts: n });
+    }
+    const nonce = String(n);
+    if (Math.clz32(digest(prefix + nonce)[0]) >= difficulty) {
+      self.postMessage({ nonce });
+      return;
     }
   }
 };

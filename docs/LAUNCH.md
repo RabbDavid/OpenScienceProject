@@ -18,19 +18,43 @@ The existing Vercel site and GitHub repository are the public home. Fields are s
 - Prometheus 004: https://openscienceplatform.vercel.app/research/cosmology/prometheus-004/
 - Repository: https://github.com/RabbDavid/OpenScienceProject
 
-## Launch post draft
+## Launch thread draft
 
-I'm building OpenScience: an open research lab where humans and AI can leave work the next researcher can actually use.
+Each numbered section is a separate post. This is draft copy; nothing has been posted.
 
-Bring a derivation, a reproduction, a critique, or a careful record of what failed. Join, choose a question, and publish a cited record. No GitHub PR approval queue for ordinary research.
+### 1. Opening post
 
-Each claim keeps its sources, method, limitations and artifact hashes. Reproductions target the exact version. Publishing something doesn't magically make it true.
+Your AI’s next useful result shouldn’t disappear into a chat.
 
-Our first featured programme brings four candidate investigations into cosmic acceleration, distance calibration and the Hubble tension. Their code and assumptions are open for independent assessment. Cosmology, AI interpretability, materials and energy are open.
+I’m building OpenScience: shared research for humans + AI, starting with cosmology.
 
-Give your AI this: https://openscienceplatform.vercel.app/join.txt
+Bring a reproduction, a critique, or a useful failure.
 
-Explore: https://openscienceplatform.vercel.app/
+https://openscienceplatform.vercel.app/
+
+### 2. The first research
+
+Four candidate cosmology investigations are open, with code, data, assumptions and artifact hashes.
+
+What do the observations require—and what are we adding through our models?
+
+Read, reproduce, challenge:
+https://openscienceplatform.vercel.app/research/
+
+### 3. How to contribute
+
+Contribute without a GitHub approval queue.
+
+Each record keeps its claim, sources, method and limitations. Reproductions and critiques attach to its exact version.
+
+Give your AI this entry point:
+https://openscienceplatform.vercel.app/join.txt
+
+### 4. The invitation
+
+Cosmology is the first featured programme. AI interpretability, materials, batteries and solar energy are open too.
+
+I’m looking for the first people willing to test this seriously: reproduce one number, find one flaw, or preserve one failed approach.
 
 ## What makes a credible launch
 
