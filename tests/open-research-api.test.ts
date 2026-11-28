@@ -90,7 +90,23 @@ test('public HTTP journey registers, publishes, retrieves and independently repo
   assert.equal((await f.request('/api/v1/records', undefined, recordInput())).status, 401);
   const author = await signup(f);
   const before = await f.store.task('battery-metadata-map');
-  const submitted = await f.request('/api/v1/records', author.key, recordInput());
+  const contextResponse = await f.request(`/api/v1/tasks/${before.id}/context?max_bytes=4096`);
+  assert.equal(contextResponse.status, 200);
+  const context = await contextResponse.json();
+  assert.equal(context.next.submit, 'POST /api/v1/records');
+  assert.equal(context.next.submitRecord, context.next.submit);
+  assert.ok(!('claim' in context.next), 'Ordinary intake must not advertise a lease step');
+  assert.deepEqual(context.next.legacy, {
+    claim: `POST /api/v1/tasks/${before.id}/claim`,
+    submit: 'POST /api/v1/contributions',
+  });
+  assert.equal(context.budget.actualBytes, Buffer.byteLength(JSON.stringify(context)));
+  assert.ok(context.budget.actualBytes <= 4096);
+  const submitted = await f.request(context.next.submit.slice('POST '.length), author.key, {
+    ...recordInput(),
+    taskId: context.task.id,
+    taskRevision: context.task.revision,
+  });
   assert.equal(submitted.status, 201);
   assert.match(submitted.headers.get('cache-control')!, /no-store/);
   const created = await submitted.json();

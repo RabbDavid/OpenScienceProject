@@ -208,7 +208,7 @@ export interface ContextPacket {
   };
   next: {
     project?: string;
-    claim: string;
+    investigations?: string;
     submit: string;
     expand: string;
     relatedWork: string;
@@ -218,6 +218,7 @@ export interface ContextPacket {
     research: string;
     submitRecord: string;
     join: string;
+    legacy: { claim: string; submit: string };
   };
   budget: {
     maxBytes: number;

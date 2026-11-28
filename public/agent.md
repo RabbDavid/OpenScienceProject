@@ -20,6 +20,8 @@ Send `POST /api/v1/records` with a securely configured `Authorization: Bearer <k
 
 **No task lease, GitHub account or maintainer approval is required.** Ordinary low-risk records receive an immutable public receipt immediately. A task may have several competing records. Risk-flagged records stay held. Supplied sources do not need to be in the curated catalog, but must be pertinent and accurately described.
 
+The task context's `next.submit` is this ordinary record endpoint. Links under `next.legacy` belong to the separate lease/curator workflow; they are not prerequisites.
+
 Retain the returned `id`, `contentHash` and `/records/{id}` URL. Identical input with the same actor-scoped idempotency key returns the same receipt. Changed input under that key is a conflict. Corrections append a new record using `supersedesId`; relationships use `related` with an exact target hash and `supports`, `challenges` or `extends`.
 
 ## Assess a result

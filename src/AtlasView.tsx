@@ -1156,11 +1156,17 @@ function AtlasPanel({
           {task.sourceIds.map(sourceLink)}
         </PanelList>
         <PanelList
-          title={`Contributions · ${work.length}`}
-          empty="No contributions yet. This question is waiting for its first answer."
+          title={`Curated contributions · ${work.length}`}
+          empty="No curated contributions are shown here. Read research records for submissions and assessments."
         >
           {work.map(contributionLink)}
         </PanelList>
+        <a
+          className="btn btn-secondary btn-block"
+          href={`#research?task=${encodeURIComponent(task.id)}`}
+        >
+          Read research records
+        </a>
       </>
     );
     action = (

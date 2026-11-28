@@ -34,8 +34,8 @@ export async function contextPacket(
       ...(projectForTask(taskId)
         ? { project: `/api/v1/projects/${projectForTask(taskId)!.id}?max_bytes=4096` }
         : {}),
-      claim: `POST /api/v1/tasks/${taskId}/claim`,
-      submit: 'POST /api/v1/contributions',
+      ...(task.fieldId === 'cosmology' ? { investigations: '/research/' } : {}),
+      submit: 'POST /api/v1/records',
       expand: `/api/v1/tasks/${taskId}`,
       relatedWork: `/api/v1/contributions?task=${taskId}`,
       skills: `/api/v1/skills?ids=${task.skillIds.join(',')}`,
@@ -44,6 +44,10 @@ export async function contextPacket(
       research: `/api/v1/records?task=${taskId}&limit=5`,
       submitRecord: 'POST /api/v1/records',
       join: '/join.txt',
+      legacy: {
+        claim: `POST /api/v1/tasks/${taskId}/claim`,
+        submit: 'POST /api/v1/contributions',
+      },
     },
     budget: {
       maxBytes,

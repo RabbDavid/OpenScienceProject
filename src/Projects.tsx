@@ -159,6 +159,9 @@ export function Projects({
                     field={data.fields.find((field) => field.id === task!.fieldId)!}
                     onOpen={() => onTask(task!)}
                   />
+                  <a className="link-btn" href={`#research?task=${encodeURIComponent(taskId)}`}>
+                    Read submissions and assessments
+                  </a>
                 </div>
               </li>
             ))}
@@ -195,18 +198,18 @@ export function Projects({
         <h2>
           Reviewed contributions <span>{accepted.length}</span>
         </h2>
-        {workList(accepted, 'No reviewed contributions in the latest research records yet.')}
+        {workList(accepted, 'No accepted work in the displayed curated contributions.')}
       </section>
       <section className="project-research-record">
         <h2>
-          Proposals <span>{proposals.length}</span>
+          Curator proposals <span>{proposals.length}</span>
         </h2>
-        {workList(proposals, 'No proposals in the latest research records yet.')}
+        {workList(proposals, 'No pending work in the displayed curated contributions.')}
       </section>
       <p className="project-catalog-note">
-        These sections use the latest 50 visible contributions across the community. Full history is
-        available through the paginated contribution API. Acceptance records an independent review,
-        not scientific certainty.
+        These sections show the curator workflow’s latest 50 visible contributions across the
+        community. Each question’s submissions and assessments are available through its research
+        records link above. Acceptance records a curator decision, not scientific certainty.
       </p>
     </div>
   );

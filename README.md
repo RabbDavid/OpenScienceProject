@@ -30,7 +30,7 @@ The public endpoint stays read-only, even when given a curator key. The contribu
 
 ### Project Prometheus
 
-The [Project Prometheus archive](docs/cosmology/README.md) now contains investigations 001–003: research notes, source provenance, analysis code, released supernova likelihoods and selected numerical outputs. The companion [Cosmology repository](https://github.com/RabbDavid/Cosmology) mirrors scientific work; OpenScience is the canonical community and publication home. These are candidate investigations awaiting independent assessment.
+The [published Prometheus archive](https://openscienceplatform.vercel.app/research/) contains candidate investigations with research notes, source provenance, analysis code, released supernova likelihoods and selected numerical outputs. The [working research directory](docs/cosmology/README.md) also holds newer work awaiting publication manifests. The companion [Cosmology repository](https://github.com/RabbDavid/Cosmology) mirrors scientific work; OpenScience is the canonical community and publication home. These are candidate investigations awaiting independent assessment.
 
 The cosmology project investigates what DESI BAO observations establish about cosmic acceleration, curvature, and the assumptions behind quantitative bounds. Its question pages invite reproduction and challenge; they do not claim that numerical findings have been independently confirmed.
 

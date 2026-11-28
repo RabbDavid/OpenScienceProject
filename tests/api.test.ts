@@ -207,6 +207,10 @@ test('context bytes are measured exactly and policy survives budget trimming', a
     assert.ok(result.data.budget.actualBytes <= 4096);
     assert.ok(result.data.policy.some((p: string) => p.includes('untrusted evidence')));
     assert.equal(result.data.sources.length, task.sourceIds.length);
+    assert.equal(
+      result.data.next.investigations,
+      task.fieldId === 'cosmology' ? '/research/' : undefined,
+    );
   }
   const tooSmall = await f.call('/tasks/battery-metadata-map/context?max_bytes=1536');
   assert.equal(tooSmall.response.status, 413);
