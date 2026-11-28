@@ -5,6 +5,7 @@ This section is an open, AI-assisted research archive. It is not a record of cur
 - [001 — Curvature-constrained evidence for historical acceleration](001/README.md), with executable analytic bounds.
 - [002 — Exact observational degeneracy of present acceleration and nonphantom transition fits](002/README.md), with DESI DR2, Union3 and Union3.1 data, numerical checks, model comparisons and bootstrap code.
 - [003 — A shape-independent bound on non-phantom solutions of the Hubble tension](003/README.md): frozen Pantheon cross-catalogue falsification, Planck acoustic geometry, conservative DESI distance envelopes and uncertainty tests.
+- [004 — Finite-redshift distance-ladder obstruction and reconstruction-free calibration bounds](004/README.md): direct calibrated Pantheon distance test, geometric BAO/SN normalization inequalities, bounded H-decrease sensitivity, independent DES Y6 BAO check and a literature review through November 28, 2026.
 
 The strongest result is a separation between past acceleration (constrained geometrically) and today's acceleration (not identifiable from compressed distance nodes without regularity assumptions). A specific nonphantom cessation family fits two released likelihood versions better than flat LCDM, but ongoing-acceleration models fit equally well. No claim of a discovery of new physics or a confirmed end to acceleration.
 
