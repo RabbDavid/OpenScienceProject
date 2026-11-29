@@ -1,0 +1,147 @@
+.overview .ov-scene:has(.scientific-hero) {
+  --plate-inset: clamp(20px, 4vw, 76px);
+  height: auto;
+  background: #102019;
+}
+.scientific-hero {
+  --hairline: rgb(192 215 191 / 24%);
+  display: grid;
+  grid-template-columns: minmax(235px, 0.72fr) minmax(0, 1.5fr);
+  align-items: center;
+  gap: clamp(12px, 1.7vw, 40px);
+  padding: clamp(12px, 1.6vw, 32px) clamp(12px, 1.8vw, 34px) clamp(16px, 1.9vw, 36px)
+    var(--plate-inset, 4vw);
+  background: radial-gradient(ellipse at 70% 46%, #1b2f26 0, #13261c 38%, #102019 72%);
+  color: #e8eee1;
+}
+.scientific-hero .ov-intro,
+.scientific-hero .ov-intro .ov-agent-entry {
+  position: static;
+  width: auto;
+  inset: auto;
+}
+.sph-copy {
+  container-type: inline-size;
+}
+.scientific-hero .ov-intro h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(27px, 12.2cqi, 64px);
+  min-block-size: 2.08em;
+  align-content: end;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.scientific-hero .ov-intro .ov-lede {
+  color: #b6c8b8;
+  line-height: 1.62;
+  max-width: 37ch;
+  min-block-size: 4.86em;
+}
+.scientific-hero .ov-intro .ov-actions {
+  flex-wrap: wrap;
+}
+.scientific-hero .ov-agent-entry {
+  margin-top: 24px;
+  color: #a1b5a3;
+}
+.sph-instrument {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+}
+.sph-playback {
+  position: absolute;
+  z-index: 1;
+  right: 4px;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+.sph-playback button {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #a4b9a9;
+  cursor: pointer;
+}
+.sph-playback button:hover,
+.sph-playback button:focus-visible {
+  background: #243b2d;
+  color: #eceddb;
+}
+.sph-instrument :focus-visible {
+  outline: 2px solid #ddd0a0;
+  outline-offset: 3px;
+}
+.sph-plate {
+  position: relative;
+  width: 100%;
+  height: clamp(335px, min(43vw, 74svh), 690px);
+  isolation: isolate;
+  overflow: hidden;
+}
+.sph-plate canvas,
+.sph-plate img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.sph-plate img {
+  object-fit: contain;
+  pointer-events: none;
+}
+.overview .scientific-hero + .ov-scene-foot {
+  position: static;
+  padding: 14px var(--plate-inset) 18px;
+  border-top: 1px solid rgb(171 201 179 / 13%);
+}
+@media (max-width: 920px) {
+  .scientific-hero {
+    grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.15fr);
+    gap: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .scientific-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 27px;
+    padding: 30px var(--plate-inset, 4vw) 14px;
+  }
+  .scientific-hero .ov-intro .ov-lede {
+    max-width: 48ch;
+    margin-top: 15px;
+  }
+  .scientific-hero .ov-intro .ov-actions {
+    margin-top: 16px;
+  }
+  .scientific-hero .ov-intro .ov-agent-entry {
+    margin-top: 14px;
+  }
+  .sph-plate {
+    height: clamp(265px, 76vw, 425px);
+  }
+}
+.sph-plate canvas {
+  cursor: crosshair;
+}
+
+.sph-plate .sph-incoming {
+  opacity: 0;
+}
+.sph-plate .sph-loaded {
+  animation: sph-dissolve 0.9s ease both;
+}
+@keyframes sph-dissolve {
+  to {
+    opacity: 1;
+  }
+}

@@ -40,6 +40,7 @@
     "lucide-react": "^0.577.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "three": "^0.187.0",
     "tsx": "^4.23.15",
     "zod": "^4.3.6"
   },
@@ -51,6 +52,7 @@
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
     "@vercel/routing-utils": "^6.6.0",
     "@vitejs/plugin-react": "^6.0.0",
     "fflate": "0.8.3",
